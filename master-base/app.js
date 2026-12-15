@@ -2,6 +2,7 @@ import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js";
 import { Skeleton, IkConstraint, PhysicsConstraint, AnimationPlayer } from "./rig_engine.js";
 import { BONE_DEFS, PART_GROUPS, SLOTS, ANIMATIONS, buildPartCanvas } from "./character_data.js";
 import { detectRepoReference, cleanSolidBackground, renderSpriteSheet } from "./studio_tools.js";
+import { vectorizeAndVerifyBrowser } from "./vectorizer.js";
 
 const viewport = document.getElementById("viewport");
 const canvas = document.getElementById("stage");
@@ -110,6 +111,42 @@ for (const g of PART_GROUPS) {
 }
 document.getElementById("btn-parts").onclick = () => modalParts.showModal();
 document.getElementById("close-parts").onclick = () => modalParts.close();
+const modalVec = document.getElementById("modal-vectorize"), vecSlotSel = document.getElementById("vec-target-slot");
+vecSlotSel.innerHTML = PART_GROUPS.map(g => `<option value="${g.id}">${g.label}</option>`).join("");
+let lastVecRes = null, lastVecImg = null;
+async function runVectorVerify() {
+  if (!lastVecImg) return;
+  const mode = document.getElementById("vec-mode").value, colors = Number(document.getElementById("vec-colors").value);
+  const res = await vectorizeAndVerifyBrowser(lastVecImg, { mode, colors });
+  lastVecRes = res;
+  for (const [id, srcC] of [["vec-src-pv", res.srcCanvas], ["vec-out-pv", res.outCanvas]]) {
+    const pv = document.getElementById(id); pv.width = srcC.width; pv.height = srcC.height; pv.getContext("2d").drawImage(srcC, 0, 0);
+  }
+  const m = res.metrics, psnrTxt = Number.isFinite(m.psnr) ? `${m.psnr.toFixed(2)}dB` : "∞";
+  document.getElementById("vec-metrics").textContent = `[${m.pass ? "LOLOS" : "PERIKSA"}] exact=${(m.exactRatio * 100).toFixed(2)}% | maxDiff=${m.maxChannelDiff} | PSNR=${psnrTxt} | SSIM=${m.ssim.toFixed(4)} | ΔE=${m.meanDeltaE.toFixed(3)} | shapes=${res.shapes} (${res.svg.length}B)`;
+  document.getElementById("btn-vec-apply").disabled = false;
+  document.getElementById("btn-vec-dl").disabled = false;
+}
+document.getElementById("btn-vectorize").onclick = () => modalVec.showModal();
+document.getElementById("close-vectorize").onclick = () => modalVec.close();
+document.getElementById("vec-mode").onchange = runVectorVerify;
+document.getElementById("vec-colors").onchange = runVectorVerify;
+document.getElementById("vec-file").onchange = (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const im = new Image(); im.onload = () => { lastVecImg = im; runVectorVerify(); }; im.src = URL.createObjectURL(f);
+};
+document.getElementById("btn-vec-apply").onclick = () => {
+  if (!lastVecRes) return;
+  const gid = vecSlotSel.value, grp = PART_GROUPS.find(g => g.id === gid);
+  const tex = new THREE.CanvasTexture(lastVecRes.outCanvas); tex.colorSpace = THREE.SRGBColorSpace;
+  customGroupTex.set(gid, tex);
+  if (grp) for (const sn of grp.slots) slotMeshes.get(sn).mesh.material.map = tex;
+  modalVec.close();
+};
+document.getElementById("btn-vec-dl").onclick = () => {
+  if (!lastVecRes) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lastVecRes.svg], { type: "image/svg+xml" })); a.download = `esvege_${vecSlotSel.value}_${lastVecRes.mode}.svg`; a.click();
+};
 
 const modalExport = document.getElementById("modal-export");
 document.getElementById("btn-export").onclick = () => modalExport.showModal();

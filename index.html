@@ -7,6 +7,7 @@
     <div class="actions">
       <label class="btn" title="Unggah Gambar Referensi">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label>
       <button id="btn-ref-mode" class="btn">Ref: Samping</button>
+      <button id="btn-vectorize" class="btn">PNG→SVG</button>
       <button id="btn-parts" class="btn">8 Bagian</button>
       <button id="btn-export" class="btn accent">Ekspor Sheet</button>
     </div>
@@ -28,4 +29,5 @@
 </div>
 <dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Cutout Modular (PNG/SVG)</strong><button id="close-parts" class="mini">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (atau latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
 <dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet (Dari Rig Opsi B)</strong><button id="close-export" class="mini">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Render &amp; Unduh PNG+JSON</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Render.</p></dialog>
+<dialog id="modal-vectorize" class="modal"><div class="modal-head"><strong>Konverter PNG → SVG &amp; Uji Angka</strong><button id="close-vectorize" class="mini">Tutup</button></div><div class="exp-controls"><label class="btn">Pilih PNG<input id="vec-file" type="file" accept="image/png,image/webp,image/jpeg" hidden /></label><select id="vec-mode"><option value="pixel">Pixel-Exact (Bit-Identik)</option><option value="trace">Curve-Trace (Kartun Halus)</option></select><select id="vec-colors"><option value="8">8 Warna</option><option value="16" selected>16 Warna</option><option value="32">32 Warna</option></select></div><div class="preview-wrap" style="display:flex;gap:8px;justify-content:center;"><canvas id="vec-src-pv" style="max-width:46%;border:1px solid #334155;"></canvas><canvas id="vec-out-pv" style="max-width:46%;border:1px solid #334155;"></canvas></div><p id="vec-metrics" class="hint">Unggah PNG untuk menghitung exactRatio, PSNR, SSIM, dan ΔE.</p><div class="exp-controls"><select id="vec-target-slot"></select><button id="btn-vec-apply" class="btn accent" disabled>Pasang ke Rig</button><button id="btn-vec-dl" class="btn" disabled>Unduh SVG</button></div></dialog>
 <script type="module" src="./master-base/app.js"></script></body></html>
