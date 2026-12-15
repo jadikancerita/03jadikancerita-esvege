@@ -87,7 +87,7 @@ document.getElementById("btn-play").onclick = (e) => {
   gen.paused = !gen.paused; e.target.textContent = gen.paused ? "Play" : "Pause"; e.target.classList.toggle("active", !gen.paused);
 };
 document.getElementById("btn-flip").onclick = () => { skeleton.scaleX *= -1; };
-document.getElementById("btn-zoom").onclick = (e) => { zoomLevel = zoomLevel === 1 ? 1.35 : zoomLevel === 1.35 ? 0.75 : 1; e.target.textContent = zoomLevel === 1 ? "Fit 1x" : `Zoom ${zoomLevel}x`; };
+document.getElementById("btn-zoom").onclick = (e) => { zoomLevel = zoomLevel === 1 ? 1.4 : zoomLevel === 1.4 ? 0.8 : 1; e.target.textContent = `Zoom ${zoomLevel}x`; };
 document.getElementById("btn-grid").onclick = (e) => { showGrid = !showGrid; e.target.classList.toggle("active", showGrid); };
 document.getElementById("btn-rig-overlay").onclick = (e) => { showBones = !showBones; e.target.classList.toggle("active", showBones); };
 
@@ -133,7 +133,7 @@ function drawCharacter(c, cx, baseY, sc) {
   for (const p of parts) {
     const b = skeleton.bone(p.bone); if (!b) continue;
     c.save(); c.translate(b.worldX, b.worldY); c.rotate((b.worldAngle - 90) * Math.PI / 180); c.scale(1, -1);
-    const ox = (0.5 - p.pivot[0]) * p.w, oy = (0.5 - p.pivot[1]) * p.h;
+    const ox = (0.5 - p.pivot[0]) * p.w, oy = (p.pivot[1] - 0.5) * p.h;
     c.translate(ox, oy);
     if (p.asset) {
       let im = imgCache.get(p.asset);
@@ -202,16 +202,7 @@ function loop(now) {
     for (let x = 0; x < canvas.width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
     for (let y = 0; y < canvas.height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
   }
-  const safeW = Math.max(90, canvas.width - 32);
-  const safeH = Math.max(90, canvas.height - 84);
-  const fitSc = Math.min(safeW / 145, safeH / 268) * zoomLevel;
-  const cx = canvas.width * 0.5 - (10 * fitSc * skeleton.scaleX);
-  const baseY = canvas.height * 0.5 + (130 * fitSc);
-  if (showGrid) {
-    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(16, baseY); ctx.lineTo(canvas.width - 16, baseY); ctx.stroke();
-  }
-  drawCharacter(ctx, cx, baseY, fitSc);
+  drawCharacter(ctx, canvas.width * 0.5, canvas.height * 0.86, (canvas.height / 280) * zoomLevel);
   requestAnimationFrame(loop);
 }
 syncStatus();
