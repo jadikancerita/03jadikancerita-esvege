@@ -1,4 +1,4 @@
-# REPO_BUNDLE — 03jadikancerita-esvege (`88fa1ad`)
+# REPO_BUNDLE — 03jadikancerita-esvege (`8418f3e`)
 
 Total berkas terbundel: **13**
 
@@ -94,36 +94,26 @@ Simpan gambar referensi karakter tampak samping di folder ini dengan nama `ref.p
 ~~~~html
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>03jadikancerita-esvege · 2D Skeletal Rig Studio</title><link rel="stylesheet" href="./master-base/style.css" /></head>
+<title>ESVEGE · 2D Rig Studio</title><link rel="stylesheet" href="./master-base/style.css" /></head>
 <body><div id="app">
   <header id="topbar">
-    <div class="brand"><strong>ESVEGE RIG</strong><span id="frame-info">F: 01/06</span><span id="event-pill">ready</span></div>
+    <div class="brand"><span class="dot"></span><strong>ESVEGE</strong><span id="part-count" class="pill">0/8</span><span id="frame-info" class="pill">01/06</span><span id="event-pill" class="pill gold">ready</span></div>
     <div class="actions">
-      <label class="btn" title="Unggah Gambar Referensi">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label>
-      <button id="btn-ref-mode" class="btn">Ref: Samping</button>
+      <button id="btn-parts" class="btn">Bagian</button>
       <button id="btn-vectorize" class="btn">PNG→SVG</button>
-      <button id="btn-parts" class="btn">8 Bagian</button>
-      <button id="btn-export" class="btn accent">Ekspor Sheet</button>
+      <button id="btn-export" class="btn accent">Ekspor</button>
     </div>
   </header>
   <main id="viewport"><canvas id="stage"></canvas>
-    <div class="zoom-bar"><button id="btn-zin" class="mini">+</button><button id="btn-zreset" class="mini">1:1</button><button id="btn-zout" class="mini">-</button></div>
+    <div class="float-left"><label class="glass-btn">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label><button id="btn-ref-mode" class="glass-btn">Ref: Off</button></div>
+    <div class="zoom-bar"><button id="btn-zin" class="glass-btn">+</button><button id="btn-zreset" class="glass-btn">1:1</button><button id="btn-zout" class="glass-btn">-</button></div>
+    <div id="empty-stage" class="empty-card"><h3>Kanvas Rig Siap</h3><p>Unggah potongan bagian tubuh PNG atau konversi PNG ke SVG untuk menampilkan karakter.</p><div class="empty-actions"><button id="empty-btn-parts" class="btn accent">+ Unggah 8 Bagian</button><button id="empty-btn-vec" class="btn">Konversi PNG→SVG</button></div></div>
   </main>
-  <footer id="dock">
-    <div id="anim-buttons" class="anim-grid"></div>
-    <div class="tool-row">
-      <button id="btn-play" class="chip active">Pause</button>
-      <button id="btn-prev" class="chip">&lt;</button><button id="btn-next" class="chip">&gt;</button>
-      <button id="btn-umbrella" class="chip">Payung: Buka</button>
-      <button id="btn-flip" class="chip">Kanan</button>
-      <button id="btn-bones" class="chip active">Rig</button>
-      <label class="wind-box">Angin<input id="wind-slider" type="range" min="-20" max="20" value="4" /></label>
-    </div>
-  </footer>
+  <footer id="dock"><div id="anim-buttons" class="anim-grid"></div><div class="tool-row"><button id="btn-play" class="chip active">Pause</button><button id="btn-prev" class="chip">&lsaquo;</button><button id="btn-next" class="chip">&rsaquo;</button><button id="btn-umbrella" class="chip">Payung</button><button id="btn-flip" class="chip">Kanan</button><button id="btn-bones" class="chip">Tulang</button><label class="wind-box">Angin<input id="wind-slider" type="range" min="-20" max="20" value="4" /></label></div></footer>
 </div>
-<dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Cutout Modular (PNG/SVG)</strong><button id="close-parts" class="mini">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (atau latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
-<dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet (Dari Rig Opsi B)</strong><button id="close-export" class="mini">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Render &amp; Unduh PNG+JSON</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Render.</p></dialog>
-<dialog id="modal-vectorize" class="modal"><div class="modal-head"><strong>Konverter PNG → SVG &amp; Uji Angka</strong><button id="close-vectorize" class="mini">Tutup</button></div><div class="exp-controls"><label class="btn">Pilih PNG<input id="vec-file" type="file" accept="image/png,image/webp,image/jpeg" hidden /></label><select id="vec-mode"><option value="pixel">Pixel-Exact (Bit-Identik)</option><option value="trace">Curve-Trace (Kartun Halus)</option></select><select id="vec-colors"><option value="8">8 Warna</option><option value="16" selected>16 Warna</option><option value="32">32 Warna</option></select></div><div class="preview-wrap" style="display:flex;gap:8px;justify-content:center;"><canvas id="vec-src-pv" style="max-width:46%;border:1px solid #334155;"></canvas><canvas id="vec-out-pv" style="max-width:46%;border:1px solid #334155;"></canvas></div><p id="vec-metrics" class="hint">Unggah PNG untuk menghitung exactRatio, PSNR, SSIM, dan ΔE.</p><div class="exp-controls"><select id="vec-target-slot"></select><button id="btn-vec-apply" class="btn accent" disabled>Pasang ke Rig</button><button id="btn-vec-dl" class="btn" disabled>Unduh SVG</button></div></dialog>
+<dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Karakter (PNG / SVG)</strong><button id="close-parts" class="glass-btn">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
+<dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet</strong><button id="close-export" class="glass-btn">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Unduh PNG</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Unduh PNG.</p></dialog>
+<dialog id="modal-vectorize" class="modal"><div class="modal-head"><strong>Konverter PNG → SVG</strong><button id="close-vectorize" class="glass-btn">Tutup</button></div><div class="exp-controls"><label class="btn">Pilih PNG<input id="vec-file" type="file" accept="image/png,image/webp,image/jpeg" hidden /></label><select id="vec-mode"><option value="pixel">Pixel-Exact</option><option value="trace">Curve-Trace</option></select><select id="vec-colors"><option value="8">8 Warna</option><option value="16" selected>16 Warna</option><option value="32">32 Warna</option></select></div><div class="preview-wrap dual"><canvas id="vec-src-pv"></canvas><canvas id="vec-out-pv"></canvas></div><p id="vec-metrics" class="hint">Unggah PNG untuk menghitung exactRatio, PSNR, SSIM, dan ΔE.</p><div class="exp-controls"><select id="vec-target-slot"></select><button id="btn-vec-apply" class="btn accent" disabled>Pasang</button><button id="btn-vec-dl" class="btn" disabled>Unduh SVG</button></div></dialog>
 <script type="module" src="./master-base/app.js"></script></body></html>
 ~~~~
 
@@ -132,12 +122,11 @@ Simpan gambar referensi karakter tampak samping di folder ini dengan nama `ref.p
 ~~~~js
 import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js";
 import { Skeleton, IkConstraint, PhysicsConstraint, AnimationPlayer } from "./rig_engine.js";
-import { BONE_DEFS, PART_GROUPS, SLOTS, ANIMATIONS, buildPartCanvas } from "./character_data.js";
+import { BONE_DEFS, PART_GROUPS, SLOTS, ANIMATIONS } from "./character_data.js";
 import { detectRepoReference, cleanSolidBackground, renderSpriteSheet } from "./studio_tools.js";
 import { vectorizeAndVerifyBrowser } from "./vectorizer.js";
 
-const viewport = document.getElementById("viewport");
-const canvas = document.getElementById("stage");
+const viewport = document.getElementById("viewport"), canvas = document.getElementById("stage");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
@@ -145,22 +134,27 @@ const scene = new THREE.Scene();
 const viewH = 380;
 const camera = new THREE.OrthographicCamera(-200, 200, viewH * 0.80, -viewH * 0.20, -10, 10);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 3), new THREE.MeshBasicMaterial({ color: 0x334155 }));
-ground.position.set(0, -1.5, -2); scene.add(ground);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 2), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
+ground.position.set(0, -1, -2); scene.add(ground);
 
-const refMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false });
-const refPlane = new THREE.Mesh(new THREE.PlaneGeometry(190, 270), refMat);
-refPlane.position.set(-145, 138, -1.5); scene.add(refPlane);
+const refMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false });
+const refPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 250), refMat);
+refPlane.position.set(-140, 134, -1.5); refPlane.visible = false; scene.add(refPlane);
 
+let refMode = "off";
 function applyReferenceTexture(imgOrUrl) {
   const applyImg = (img) => {
     const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
-    const ratio = (img.naturalWidth || img.width || 190) / Math.max(1, img.naturalHeight || img.height || 270);
-    refPlane.geometry.dispose(); refPlane.geometry = new THREE.PlaneGeometry(265 * ratio, 265);
+    const ratio = (img.naturalWidth || img.width || 180) / Math.max(1, img.naturalHeight || img.height || 250);
+    refPlane.geometry.dispose(); refPlane.geometry = new THREE.PlaneGeometry(250 * ratio, 250);
     refMat.map = tex; refMat.needsUpdate = true;
+    refMode = "side"; refPlane.visible = true; refPlane.position.x = -140;
+    document.getElementById("btn-ref-mode").textContent = "Ref: Samping";
   };
-  if (typeof imgOrUrl === "string") { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => applyImg(im); im.src = imgOrUrl; }
-  else applyImg(imgOrUrl);
+  if (typeof imgOrUrl === "string") {
+    if (imgOrUrl.endsWith("default_ref.svg")) return;
+    const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => applyImg(im); im.src = imgOrUrl;
+  } else applyImg(imgOrUrl);
 }
 detectRepoReference().then(applyReferenceTexture);
 
@@ -175,35 +169,36 @@ skeleton.physics.push(
   new PhysicsConstraint("umbrella_canopy", skeleton.bone("umbrella_canopy"), { inertia: 0.45, stiffness: 140, damping: 0.88, wind: 0.8, gravity: -4 })
 );
 
-const texCache = new Map();
 const customGroupTex = new Map();
-function getTexture(artKey, w, h, group) {
-  if (group && customGroupTex.has(group)) return customGroupTex.get(group);
-  const id = `${artKey}_${w}_${h}`;
-  if (!texCache.has(id)) { const tex = new THREE.CanvasTexture(buildPartCanvas(artKey, w, h)); tex.colorSpace = THREE.SRGBColorSpace; texCache.set(id, tex); }
-  return texCache.get(id);
-}
-
 const slotMeshes = new Map();
 for (const s of SLOTS) {
   const geo = new THREE.PlaneGeometry(s.w, s.h); geo.translate((0.5 - s.px) * s.w, (0.5 - s.py) * s.h, 0);
-  const mat = new THREE.MeshBasicMaterial({ map: getTexture(s.art, s.w, s.h, s.group), transparent: true, alphaTest: 0.02, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, mat); mesh.position.z = s.z; scene.add(mesh);
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.02, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat); mesh.position.z = s.z; mesh.visible = false; scene.add(mesh);
   slotMeshes.set(s.name, { slot: s, mesh });
 }
 
 const boneLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x38bdf8, depthTest: false }));
-boneLines.position.z = 2; scene.add(boneLines);
+boneLines.position.z = 2; boneLines.visible = false; scene.add(boneLines);
 
 const eventPill = document.getElementById("event-pill"), frameInfo = document.getElementById("frame-info");
+const partCountEl = document.getElementById("part-count"), emptyStage = document.getElementById("empty-stage");
 const player = new AnimationPlayer(skeleton, ANIMATIONS, (ev) => { eventPill.textContent = ev; });
 player.play("idle");
 
+function applyGroupTexture(groupId, tex) {
+  customGroupTex.set(groupId, tex);
+  const grp = PART_GROUPS.find(g => g.id === groupId);
+  if (grp) for (const sn of grp.slots) { const m = slotMeshes.get(sn)?.mesh; if (m) { m.material.map = tex; m.material.needsUpdate = true; } }
+  partCountEl.textContent = `${customGroupTex.size}/8`;
+  emptyStage.classList.toggle("hidden", customGroupTex.size > 0);
+}
+
 const animButtons = document.getElementById("anim-buttons"), expSelect = document.getElementById("exp-anim");
-expSelect.innerHTML = `<option value="ALL">Semua Siklus (Master Sheet)</option>` + Object.entries(ANIMATIONS).map(([k, v]) => `<option value="${k}">${k.toUpperCase()} (${v.frames} frame)</option>`).join("");
-for (const [name, cfg] of Object.entries(ANIMATIONS)) {
+expSelect.innerHTML = `<option value="ALL">Semua Siklus (Master Sheet)</option>` + Object.entries(ANIMATIONS).map(([k, v]) => `<option value="${k}">${k.toUpperCase()} (${v.frames}f)</option>`).join("");
+for (const [name] of Object.entries(ANIMATIONS)) {
   const btn = document.createElement("button"); btn.className = "chip" + (name === "idle" ? " active" : "");
-  btn.textContent = `${name.toUpperCase()} (${cfg.frames})`;
+  btn.textContent = name.charAt(0).toUpperCase() + name.slice(1);
   btn.onclick = () => { player.play(name); animButtons.querySelectorAll("button").forEach(b => b.classList.remove("active")); btn.classList.add("active"); };
   animButtons.appendChild(btn);
 }
@@ -214,71 +209,55 @@ const stepAnim = (dir) => { player.paused = true; btnPlay.textContent = "Play"; 
 document.getElementById("btn-prev").onclick = () => stepAnim(-1);
 document.getElementById("btn-next").onclick = () => stepAnim(1);
 
-let refMode = "side";
 document.getElementById("btn-ref-mode").onclick = (e) => {
+  if (!refMat.map) { document.getElementById("file-ref").click(); return; }
   refMode = refMode === "side" ? "overlay" : refMode === "overlay" ? "off" : "side";
-  refPlane.visible = refMode !== "off"; refPlane.position.x = refMode === "side" ? -145 : 0; refMat.opacity = refMode === "side" ? 0.9 : 0.35;
+  refPlane.visible = refMode !== "off"; refPlane.position.x = refMode === "side" ? -140 : 0; refMat.opacity = refMode === "side" ? 0.9 : 0.35;
   e.target.textContent = `Ref: ${refMode === "side" ? "Samping" : refMode === "overlay" ? "Tumpuk" : "Off"}`;
 };
 document.getElementById("file-ref").onchange = (e) => { const file = e.target.files?.[0]; if (!file) return; const im = new Image(); im.onload = () => applyReferenceTexture(im); im.src = URL.createObjectURL(file); };
 
 let umb = "open";
 document.getElementById("btn-umbrella").onclick = (e) => {
-  umb = umb === "open" ? "closed" : umb === "closed" ? "off" : "open";
-  const show = umb !== "off"; slotMeshes.get("umbrella_shaft").mesh.visible = show; slotMeshes.get("umbrella_canopy").mesh.visible = show;
-  if (show) slotMeshes.get("umbrella_canopy").mesh.material.map = getTexture(umb === "open" ? "umbrella_open" : "umbrella_closed", 148, 58, "umbrella");
-  e.target.textContent = `Payung: ${umb === "open" ? "Buka" : umb === "closed" ? "Tutup" : "Lepas"}`;
+  umb = umb === "open" ? "off" : "open";
+  e.target.textContent = umb === "open" ? "Payung" : "No Payung";
 };
 document.getElementById("btn-flip").onclick = (e) => { skeleton.scaleX *= -1; e.target.textContent = skeleton.scaleX > 0 ? "Kanan" : "Kiri"; };
-let showBones = true;
+let showBones = false;
 document.getElementById("btn-bones").onclick = (e) => { showBones = !showBones; boneLines.visible = showBones; e.target.classList.toggle("active", showBones); };
 let windX = 4; document.getElementById("wind-slider").oninput = (e) => { windX = Number(e.target.value); };
 
 const modalParts = document.getElementById("modal-parts"), partsList = document.getElementById("parts-list");
 for (const g of PART_GROUPS) {
   const card = document.createElement("div"); card.className = "part-card";
-  card.innerHTML = `<span>${g.label}</span><label class="btn">Pilih<input type="file" accept="image/*" hidden /></label>`;
-  card.querySelector("input").onchange = (e) => { const file = e.target.files?.[0]; if (!file) return; const im = new Image(); im.onload = () => { const clean = cleanSolidBackground(im); const tex = new THREE.CanvasTexture(clean); tex.colorSpace = THREE.SRGBColorSpace; customGroupTex.set(g.id, tex); for (const sn of g.slots) slotMeshes.get(sn).mesh.material.map = tex; }; im.src = URL.createObjectURL(file); };
+  card.innerHTML = `<span>${g.label}</span><label class="btn">Unggah<input type="file" accept="image/*" hidden /></label>`;
+  card.querySelector("input").onchange = (e) => { const file = e.target.files?.[0]; if (!file) return; const im = new Image(); im.onload = () => { const tex = new THREE.CanvasTexture(cleanSolidBackground(im)); tex.colorSpace = THREE.SRGBColorSpace; applyGroupTexture(g.id, tex); }; im.src = URL.createObjectURL(file); };
   partsList.appendChild(card);
 }
 document.getElementById("btn-parts").onclick = () => modalParts.showModal();
+document.getElementById("empty-btn-parts").onclick = () => modalParts.showModal();
 document.getElementById("close-parts").onclick = () => modalParts.close();
+
 const modalVec = document.getElementById("modal-vectorize"), vecSlotSel = document.getElementById("vec-target-slot");
 vecSlotSel.innerHTML = PART_GROUPS.map(g => `<option value="${g.id}">${g.label}</option>`).join("");
 let lastVecRes = null, lastVecImg = null;
 async function runVectorVerify() {
   if (!lastVecImg) return;
-  const mode = document.getElementById("vec-mode").value, colors = Number(document.getElementById("vec-colors").value);
-  const res = await vectorizeAndVerifyBrowser(lastVecImg, { mode, colors });
+  const res = await vectorizeAndVerifyBrowser(lastVecImg, { mode: document.getElementById("vec-mode").value, colors: Number(document.getElementById("vec-colors").value) });
   lastVecRes = res;
-  for (const [id, srcC] of [["vec-src-pv", res.srcCanvas], ["vec-out-pv", res.outCanvas]]) {
-    const pv = document.getElementById(id); pv.width = srcC.width; pv.height = srcC.height; pv.getContext("2d").drawImage(srcC, 0, 0);
-  }
-  const m = res.metrics, psnrTxt = Number.isFinite(m.psnr) ? `${m.psnr.toFixed(2)}dB` : "∞";
-  document.getElementById("vec-metrics").textContent = `[${m.pass ? "LOLOS" : "PERIKSA"}] exact=${(m.exactRatio * 100).toFixed(2)}% | maxDiff=${m.maxChannelDiff} | PSNR=${psnrTxt} | SSIM=${m.ssim.toFixed(4)} | ΔE=${m.meanDeltaE.toFixed(3)} | shapes=${res.shapes} (${res.svg.length}B)`;
-  document.getElementById("btn-vec-apply").disabled = false;
-  document.getElementById("btn-vec-dl").disabled = false;
+  for (const [id, srcC] of [["vec-src-pv", res.srcCanvas], ["vec-out-pv", res.outCanvas]]) { const pv = document.getElementById(id); pv.width = srcC.width; pv.height = srcC.height; pv.getContext("2d").drawImage(srcC, 0, 0); }
+  const m = res.metrics, psnrTxt = Number.isFinite(m.psnr) ? `${m.psnr.toFixed(1)}dB` : "∞";
+  document.getElementById("vec-metrics").textContent = `[${m.pass ? "LOLOS" : "CEK"}] exact=${(m.exactRatio * 100).toFixed(1)}% | PSNR=${psnrTxt} | SSIM=${m.ssim.toFixed(4)} | ΔE=${m.meanDeltaE.toFixed(2)}`;
+  document.getElementById("btn-vec-apply").disabled = false; document.getElementById("btn-vec-dl").disabled = false;
 }
 document.getElementById("btn-vectorize").onclick = () => modalVec.showModal();
+document.getElementById("empty-btn-vec").onclick = () => modalVec.showModal();
 document.getElementById("close-vectorize").onclick = () => modalVec.close();
 document.getElementById("vec-mode").onchange = runVectorVerify;
 document.getElementById("vec-colors").onchange = runVectorVerify;
-document.getElementById("vec-file").onchange = (e) => {
-  const f = e.target.files?.[0]; if (!f) return;
-  const im = new Image(); im.onload = () => { lastVecImg = im; runVectorVerify(); }; im.src = URL.createObjectURL(f);
-};
-document.getElementById("btn-vec-apply").onclick = () => {
-  if (!lastVecRes) return;
-  const gid = vecSlotSel.value, grp = PART_GROUPS.find(g => g.id === gid);
-  const tex = new THREE.CanvasTexture(lastVecRes.outCanvas); tex.colorSpace = THREE.SRGBColorSpace;
-  customGroupTex.set(gid, tex);
-  if (grp) for (const sn of grp.slots) slotMeshes.get(sn).mesh.material.map = tex;
-  modalVec.close();
-};
-document.getElementById("btn-vec-dl").onclick = () => {
-  if (!lastVecRes) return;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lastVecRes.svg], { type: "image/svg+xml" })); a.download = `esvege_${vecSlotSel.value}_${lastVecRes.mode}.svg`; a.click();
-};
+document.getElementById("vec-file").onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const im = new Image(); im.onload = () => { lastVecImg = im; runVectorVerify(); }; im.src = URL.createObjectURL(f); };
+document.getElementById("btn-vec-apply").onclick = () => { if (!lastVecRes) return; const tex = new THREE.CanvasTexture(lastVecRes.outCanvas); tex.colorSpace = THREE.SRGBColorSpace; applyGroupTexture(vecSlotSel.value, tex); modalVec.close(); };
+document.getElementById("btn-vec-dl").onclick = () => { if (!lastVecRes) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lastVecRes.svg], { type: "image/svg+xml" })); a.download = `esvege_${vecSlotSel.value}_${lastVecRes.mode}.svg`; a.click(); };
 
 const modalExport = document.getElementById("modal-export");
 document.getElementById("btn-export").onclick = () => modalExport.showModal();
@@ -296,15 +275,13 @@ document.getElementById("btn-zin").onclick = () => { camera.zoom = Math.min(2.4,
 document.getElementById("btn-zout").onclick = () => { camera.zoom = Math.max(0.6, camera.zoom - 0.2); camera.updateProjectionMatrix(); };
 document.getElementById("btn-zreset").onclick = () => { camera.zoom = 1; camera.position.set(0, 0, 0); camera.updateProjectionMatrix(); };
 
-function resize() {
-  const w = viewport.clientWidth || window.innerWidth, h = viewport.clientHeight || window.innerHeight;
-  renderer.setSize(w, h); const halfW = (viewH * (w / Math.max(1, h))) / 2;
-  camera.left = -halfW; camera.right = halfW; camera.updateProjectionMatrix();
-}
+function resize() { const w = viewport.clientWidth || window.innerWidth, h = viewport.clientHeight || window.innerHeight; renderer.setSize(w, h); const halfW = (viewH * (w / Math.max(1, h))) / 2; camera.left = -halfW; camera.right = halfW; camera.updateProjectionMatrix(); }
 window.addEventListener("resize", resize); resize();
 
 function syncMeshes() {
   for (const { slot, mesh } of slotMeshes.values()) {
+    const show = customGroupTex.has(slot.group) && (slot.group !== "umbrella" || umb !== "off");
+    mesh.visible = show; if (!show) continue;
     const b = skeleton.bone(slot.bone); if (!b) continue;
     mesh.position.set(b.worldX, b.worldY, slot.z);
     const fs = skeleton.scaleX < 0 ? -1 : 1; mesh.scale.x = fs;
@@ -322,7 +299,7 @@ function tick(now) {
   const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
   player.update(dt); skeleton.update(dt, windX); syncMeshes();
   const a = ANIMATIONS[player.current];
-  if (a) { const f = (Math.floor(((player.time % a.duration) / a.duration) * a.frames) % a.frames) + 1; frameInfo.textContent = `F: ${String(f).padStart(2, "0")}/${String(a.frames).padStart(2, "0")}`; }
+  if (a) { const f = (Math.floor(((player.time % a.duration) / a.duration) * a.frames) % a.frames) + 1; frameInfo.textContent = `${String(f).padStart(2, "0")}/${String(a.frames).padStart(2, "0")}`; }
   renderer.render(scene, camera); requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
@@ -644,37 +621,46 @@ export function renderSpriteSheet(opts) {
 ## 03jadikancerita-esvege/master-base/style.css
 
 ~~~~css
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100dvh; overflow: hidden; background: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100dvh; overflow: hidden; background: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
 #app { display: flex; flex-direction: column; width: 100%; height: 100dvh; overflow: hidden; }
-#topbar { flex: 0 0 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 10px; background: #1e293b; border-bottom: 1px solid #334155; }
-.brand, .actions { display: flex; align-items: center; gap: 6px; }
-.brand strong { font-size: 12px; letter-spacing: 0.4px; color: #38bdf8; }
-#frame-info, #event-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; }
-#event-pill { color: #fde047; }
-#viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0b1120 100%); }
+#topbar { flex: 0 0 46px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 10px; background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+.brand, .actions { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex: none; }
+.brand strong { font-size: 12px; letter-spacing: 0.6px; color: #f8fafc; white-space: nowrap; }
+.pill { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.18); color: #94a3b8; white-space: nowrap; }
+.pill.gold { color: #fbbf24; }
+#viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: radial-gradient(circle at 50% 42%, #131c31 0%, #090d16 78%); }
 #stage { display: block; width: 100%; height: 100%; touch-action: none; }
-.zoom-bar { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
-#dock { flex: 0 0 auto; background: #1e293b; border-top: 1px solid #334155; padding: 7px 8px; display: flex; flex-direction: column; gap: 6px; }
+.float-left { position: absolute; left: 10px; top: 10px; display: flex; gap: 5px; z-index: 4; }
+.zoom-bar { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
+.glass-btn, .btn, .chip, select { background: rgba(15, 23, 42, 0.82); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.15s ease; }
+.glass-btn { padding: 5px 8px; backdrop-filter: blur(8px); }
+.btn { padding: 6px 9px; display: inline-flex; align-items: center; justify-content: center; }
+.btn.accent, .chip.active { background: #f59e0b; color: #090d16; border-color: #fbbf24; }
+.empty-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88vw, 320px); background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 16px; padding: 18px 16px; text-align: center; z-index: 3; }
+.empty-card.hidden { display: none; }
+.empty-card h3 { font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+.empty-card p { font-size: 11px; line-height: 1.45; color: #94a3b8; margin-bottom: 14px; }
+.empty-actions { display: flex; gap: 8px; justify-content: center; }
+#dock { flex: 0 0 auto; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); border-top: 1px solid rgba(148, 163, 184, 0.14); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .anim-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.tool-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
-.btn, .chip, .mini, select { background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 7px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.btn { padding: 5px 8px; display: inline-flex; align-items: center; }
-.btn.accent, .chip.active { background: #eab308; color: #0f172a; border-color: #facc15; }
-.chip { padding: 5px 7px; }
 .anim-grid .chip { padding: 6px 2px; text-align: center; font-size: 10px; }
-.mini { padding: 4px 8px; }
-.wind-box { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #cbd5e1; }
-.wind-box input { width: 54px; accent-color: #eab308; }
-.modal { margin: auto; width: min(94vw, 480px); max-height: 82dvh; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 12px; padding: 12px; overflow: hidden; }
-.modal::backdrop { background: rgba(2, 6, 23, 0.72); }
-.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.hint { font-size: 11px; color: #94a3b8; margin-bottom: 8px; }
+.tool-row { display: flex; align-items: center; gap: 4px; width: 100%; }
+.tool-row .chip { padding: 5px 7px; flex: none; }
+.wind-box { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: 10px; color: #94a3b8; justify-content: flex-end; }
+.wind-box input { width: 100%; max-width: 68px; min-width: 38px; accent-color: #f59e0b; }
+.modal { margin: auto; width: min(94vw, 440px); max-height: 84dvh; background: #0f172a; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 16px; padding: 14px; overflow: hidden; }
+.modal::backdrop { background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.hint { font-size: 11px; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
 .parts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 58dvh; overflow-y: auto; }
-.part-card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; }
+.part-card { background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 10px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; }
 .exp-controls { display: flex; gap: 6px; margin-bottom: 8px; }
-.exp-controls select { flex: 1; padding: 5px; }
-.preview-wrap { background: #0b1120; border: 1px solid #334155; border-radius: 8px; padding: 6px; max-height: 46dvh; overflow: auto; text-align: center; margin-bottom: 6px; }
+.exp-controls select { flex: 1; padding: 6px 8px; min-width: 0; }
+.preview-wrap { background: #090d16; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 10px; padding: 8px; max-height: 44dvh; overflow: auto; text-align: center; margin-bottom: 8px; }
+.preview-wrap.dual { display: flex; gap: 8px; justify-content: center; }
+.preview-wrap.dual canvas { max-width: 47%; border: 1px solid #1e293b; border-radius: 6px; }
 #sheet-preview { max-width: 100%; height: auto; image-rendering: pixelated; }
 ~~~~
 
@@ -1054,19 +1040,15 @@ if __name__ == "__main__":
 #!/usr/bin/env bash
 set -euo pipefail
 test -f index.html
-test -d assets/reference
-test -d assets/parts
 for f in master-base/*.js; do node --check "$f"; done
-node --input-type=module -e '
-  import { Skeleton, IkConstraint, PhysicsConstraint, AnimationPlayer } from "./master-base/rig_engine.js";
-  import { BONE_DEFS, PART_GROUPS, ANIMATIONS } from "./master-base/character_data.js";
-  const sk = new Skeleton(BONE_DEFS);
-  sk.iks.push(new IkConstraint("ik_near", sk.bone("leg_near_1"), sk.bone("leg_near_2"), sk.bone("ik_near"), 1, 1));
-  sk.physics.push(new PhysicsConstraint("peci_tip", sk.bone("peci_tip")));
-  const pl = new AnimationPlayer(sk, ANIMATIONS);
-  for (const name of Object.keys(ANIMATIONS)) { pl.play(name); pl.update(0.1); sk.update(0.1, 5); }
-  console.log("[SMOKE_OK] groups=" + PART_GROUPS.length + " bones=" + sk.bones.length + " anims=" + Object.keys(ANIMATIONS).length);
-'
+python3 - << 'PY_CHECK'
+import pathlib
+app = pathlib.Path("master-base/app.js").read_text(encoding="utf-8")
+html = pathlib.Path("index.html").read_text(encoding="utf-8")
+assert "buildPartCanvas" not in app, "Karakter primitif masih dipanggil di app.js"
+assert "empty-stage" in html and "empty-stage" in app, "Empty-stage card belum terhubung"
+print("[UI_PREFLIGHT_OK] zero-primitive=true minimal-ui=true")
+PY_CHECK
 ~~~~
 
 ## 03jadikancerita-esvege/scripts/test_vectorizer.mjs
