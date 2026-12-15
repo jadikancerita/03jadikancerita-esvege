@@ -1,33 +1,31 @@
 <!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>03jadikancerita-esvege — 2D Skeletal Rig Prototype (Opsi B)</title>
-  <link rel="stylesheet" href="./master-base/style.css" />
-</head>
-<body>
-  <canvas id="stage"></canvas>
-  <div id="hud">
-    <div class="top-bar">
-      <span class="badge">OPSI B · SKELETAL RUNTIME</span>
-      <span id="event-pill" class="event-pill">EVENT: ready</span>
+<html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>03jadikancerita-esvege · 2D Skeletal Rig Studio</title><link rel="stylesheet" href="./master-base/style.css" /></head>
+<body><div id="app">
+  <header id="topbar">
+    <div class="brand"><strong>ESVEGE RIG</strong><span id="frame-info">F: 01/06</span><span id="event-pill">ready</span></div>
+    <div class="actions">
+      <label class="btn" title="Unggah Gambar Referensi">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label>
+      <button id="btn-ref-mode" class="btn">Ref: Samping</button>
+      <button id="btn-parts" class="btn">8 Bagian</button>
+      <button id="btn-export" class="btn accent">Ekspor Sheet</button>
     </div>
-    <div class="controls">
-      <div class="row" id="anim-buttons"></div>
-      <div class="row">
-        <button id="btn-umbrella" class="chip">Payung: Terbuka</button>
-        <button id="btn-expr" class="chip">Ekspresi: Normal</button>
-        <button id="btn-flip" class="chip">Hadap: Kanan</button>
-        <button id="btn-bones" class="chip active">Tulang & IK: ON</button>
-      </div>
-      <div class="row slider-row">
-        <label for="wind-slider">Angin Physics</label>
-        <input id="wind-slider" type="range" min="-20" max="20" value="4" />
-        <span id="wind-val">4</span>
-      </div>
+  </header>
+  <main id="viewport"><canvas id="stage"></canvas>
+    <div class="zoom-bar"><button id="btn-zin" class="mini">+</button><button id="btn-zreset" class="mini">1:1</button><button id="btn-zout" class="mini">-</button></div>
+  </main>
+  <footer id="dock">
+    <div id="anim-buttons" class="anim-grid"></div>
+    <div class="tool-row">
+      <button id="btn-play" class="chip active">Pause</button>
+      <button id="btn-prev" class="chip">&lt;</button><button id="btn-next" class="chip">&gt;</button>
+      <button id="btn-umbrella" class="chip">Payung: Buka</button>
+      <button id="btn-flip" class="chip">Kanan</button>
+      <button id="btn-bones" class="chip active">Rig</button>
+      <label class="wind-box">Angin<input id="wind-slider" type="range" min="-20" max="20" value="4" /></label>
     </div>
-  </div>
-  <script type="module" src="./master-base/app.js"></script>
-</body>
-</html>
+  </footer>
+</div>
+<dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Cutout Modular (PNG/SVG)</strong><button id="close-parts" class="mini">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (atau latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
+<dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet (Dari Rig Opsi B)</strong><button id="close-export" class="mini">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Render &amp; Unduh PNG+JSON</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Render.</p></dialog>
+<script type="module" src="./master-base/app.js"></script></body></html>
