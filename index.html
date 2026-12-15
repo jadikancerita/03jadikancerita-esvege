@@ -1,33 +1,23 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>03jadikancerita-esvege · 2D Skeletal Rig Studio</title><link rel="stylesheet" href="./master-base/style.css" /></head>
+<title>ESVEGE · 2D Rig Studio</title><link rel="stylesheet" href="./master-base/style.css" /></head>
 <body><div id="app">
   <header id="topbar">
-    <div class="brand"><strong>ESVEGE RIG</strong><span id="frame-info">F: 01/06</span><span id="event-pill">ready</span></div>
+    <div class="brand"><span class="dot"></span><strong>ESVEGE</strong><span id="part-count" class="pill">0/8</span><span id="frame-info" class="pill">01/06</span><span id="event-pill" class="pill gold">ready</span></div>
     <div class="actions">
-      <label class="btn" title="Unggah Gambar Referensi">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label>
-      <button id="btn-ref-mode" class="btn">Ref: Samping</button>
+      <button id="btn-parts" class="btn">Bagian</button>
       <button id="btn-vectorize" class="btn">PNG→SVG</button>
-      <button id="btn-parts" class="btn">8 Bagian</button>
-      <button id="btn-export" class="btn accent">Ekspor Sheet</button>
+      <button id="btn-export" class="btn accent">Ekspor</button>
     </div>
   </header>
   <main id="viewport"><canvas id="stage"></canvas>
-    <div class="zoom-bar"><button id="btn-zin" class="mini">+</button><button id="btn-zreset" class="mini">1:1</button><button id="btn-zout" class="mini">-</button></div>
+    <div class="float-left"><label class="glass-btn">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label><button id="btn-ref-mode" class="glass-btn">Ref: Off</button></div>
+    <div class="zoom-bar"><button id="btn-zin" class="glass-btn">+</button><button id="btn-zreset" class="glass-btn">1:1</button><button id="btn-zout" class="glass-btn">-</button></div>
+    <div id="empty-stage" class="empty-card"><h3>Kanvas Rig Siap</h3><p>Unggah potongan bagian tubuh PNG atau konversi PNG ke SVG untuk menampilkan karakter.</p><div class="empty-actions"><button id="empty-btn-parts" class="btn accent">+ Unggah 8 Bagian</button><button id="empty-btn-vec" class="btn">Konversi PNG→SVG</button></div></div>
   </main>
-  <footer id="dock">
-    <div id="anim-buttons" class="anim-grid"></div>
-    <div class="tool-row">
-      <button id="btn-play" class="chip active">Pause</button>
-      <button id="btn-prev" class="chip">&lt;</button><button id="btn-next" class="chip">&gt;</button>
-      <button id="btn-umbrella" class="chip">Payung: Buka</button>
-      <button id="btn-flip" class="chip">Kanan</button>
-      <button id="btn-bones" class="chip active">Rig</button>
-      <label class="wind-box">Angin<input id="wind-slider" type="range" min="-20" max="20" value="4" /></label>
-    </div>
-  </footer>
+  <footer id="dock"><div id="anim-buttons" class="anim-grid"></div><div class="tool-row"><button id="btn-play" class="chip active">Pause</button><button id="btn-prev" class="chip">&lsaquo;</button><button id="btn-next" class="chip">&rsaquo;</button><button id="btn-umbrella" class="chip">Payung</button><button id="btn-flip" class="chip">Kanan</button><button id="btn-bones" class="chip">Tulang</button><label class="wind-box">Angin<input id="wind-slider" type="range" min="-20" max="20" value="4" /></label></div></footer>
 </div>
-<dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Cutout Modular (PNG/SVG)</strong><button id="close-parts" class="mini">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (atau latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
-<dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet (Dari Rig Opsi B)</strong><button id="close-export" class="mini">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Render &amp; Unduh PNG+JSON</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Render.</p></dialog>
-<dialog id="modal-vectorize" class="modal"><div class="modal-head"><strong>Konverter PNG → SVG &amp; Uji Angka</strong><button id="close-vectorize" class="mini">Tutup</button></div><div class="exp-controls"><label class="btn">Pilih PNG<input id="vec-file" type="file" accept="image/png,image/webp,image/jpeg" hidden /></label><select id="vec-mode"><option value="pixel">Pixel-Exact (Bit-Identik)</option><option value="trace">Curve-Trace (Kartun Halus)</option></select><select id="vec-colors"><option value="8">8 Warna</option><option value="16" selected>16 Warna</option><option value="32">32 Warna</option></select></div><div class="preview-wrap" style="display:flex;gap:8px;justify-content:center;"><canvas id="vec-src-pv" style="max-width:46%;border:1px solid #334155;"></canvas><canvas id="vec-out-pv" style="max-width:46%;border:1px solid #334155;"></canvas></div><p id="vec-metrics" class="hint">Unggah PNG untuk menghitung exactRatio, PSNR, SSIM, dan ΔE.</p><div class="exp-controls"><select id="vec-target-slot"></select><button id="btn-vec-apply" class="btn accent" disabled>Pasang ke Rig</button><button id="btn-vec-dl" class="btn" disabled>Unduh SVG</button></div></dialog>
+<dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Karakter (PNG / SVG)</strong><button id="close-parts" class="glass-btn">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
+<dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet</strong><button id="close-export" class="glass-btn">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Unduh PNG</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Unduh PNG.</p></dialog>
+<dialog id="modal-vectorize" class="modal"><div class="modal-head"><strong>Konverter PNG → SVG</strong><button id="close-vectorize" class="glass-btn">Tutup</button></div><div class="exp-controls"><label class="btn">Pilih PNG<input id="vec-file" type="file" accept="image/png,image/webp,image/jpeg" hidden /></label><select id="vec-mode"><option value="pixel">Pixel-Exact</option><option value="trace">Curve-Trace</option></select><select id="vec-colors"><option value="8">8 Warna</option><option value="16" selected>16 Warna</option><option value="32">32 Warna</option></select></div><div class="preview-wrap dual"><canvas id="vec-src-pv"></canvas><canvas id="vec-out-pv"></canvas></div><p id="vec-metrics" class="hint">Unggah PNG untuk menghitung exactRatio, PSNR, SSIM, dan ΔE.</p><div class="exp-controls"><select id="vec-target-slot"></select><button id="btn-vec-apply" class="btn accent" disabled>Pasang</button><button id="btn-vec-dl" class="btn" disabled>Unduh SVG</button></div></dialog>
 <script type="module" src="./master-base/app.js"></script></body></html>
