@@ -1,4 +1,4 @@
-# REPO_BUNDLE — 03jadikancerita-esvege (`d05d356`)
+# REPO_BUNDLE — 03jadikancerita-esvege (`531d429`)
 
 Total berkas terbundel: **13**
 
@@ -101,7 +101,7 @@ Simpan gambar referensi karakter tampak samping di folder ini dengan nama `ref.p
   <main class="preview-box">
     <canvas id="stage"></canvas>
     <div class="input-bar"><label class="in-chip">PNG Mentah<input id="in-raw" type="file" accept="image/*" hidden /></label><label class="in-chip">PNG Modular<input id="in-mod" type="file" accept="image/*" multiple hidden /></label><label class="in-chip">ZIP Karakter<input id="in-zip" type="file" accept=".zip" hidden /></label></div>
-    <div class="stage-bar"><button id="btn-flip" class="tool-btn">Putar</button><button id="btn-zoom" class="tool-btn">Zoom 1x</button><button id="btn-grid" class="tool-btn active">Grid</button><button id="btn-rig-overlay" class="tool-btn active">Tulang</button></div>
+    <div class="stage-bar"><button id="btn-flip" class="tool-btn">Putar</button><button id="btn-zoom" class="tool-btn">Fit 1x</button><button id="btn-grid" class="tool-btn active">Grid</button><button id="btn-rig-overlay" class="tool-btn active">Tulang</button></div>
   </main>
   <section class="panel"><div class="panel-title"><span>KARAKTER</span><span id="rig-status" class="sub">Mode: Assisted</span></div><div id="part-chips" class="chip-row"></div><div id="part-detail" class="detail-bar hidden"></div></section>
   <section class="panel"><div class="panel-title"><span>ANIMASI</span><span id="anim-info" class="sub">Idle · 01/06</span></div><div id="anim-grid" class="anim-grid"></div></section>
@@ -273,7 +273,7 @@ document.getElementById("btn-play").onclick = (e) => {
   gen.paused = !gen.paused; e.target.textContent = gen.paused ? "Play" : "Pause"; e.target.classList.toggle("active", !gen.paused);
 };
 document.getElementById("btn-flip").onclick = () => { skeleton.scaleX *= -1; };
-document.getElementById("btn-zoom").onclick = (e) => { zoomLevel = zoomLevel === 1 ? 1.4 : zoomLevel === 1.4 ? 0.8 : 1; e.target.textContent = `Zoom ${zoomLevel}x`; };
+document.getElementById("btn-zoom").onclick = (e) => { zoomLevel = zoomLevel === 1 ? 1.35 : zoomLevel === 1.35 ? 0.75 : 1; e.target.textContent = zoomLevel === 1 ? "Fit 1x" : `Zoom ${zoomLevel}x`; };
 document.getElementById("btn-grid").onclick = (e) => { showGrid = !showGrid; e.target.classList.toggle("active", showGrid); };
 document.getElementById("btn-rig-overlay").onclick = (e) => { showBones = !showBones; e.target.classList.toggle("active", showBones); };
 
@@ -319,7 +319,7 @@ function drawCharacter(c, cx, baseY, sc) {
   for (const p of parts) {
     const b = skeleton.bone(p.bone); if (!b) continue;
     c.save(); c.translate(b.worldX, b.worldY); c.rotate((b.worldAngle - 90) * Math.PI / 180); c.scale(1, -1);
-    const ox = (0.5 - p.pivot[0]) * p.w, oy = (p.pivot[1] - 0.5) * p.h;
+    const ox = (0.5 - p.pivot[0]) * p.w, oy = (0.5 - p.pivot[1]) * p.h;
     c.translate(ox, oy);
     if (p.asset) {
       let im = imgCache.get(p.asset);
@@ -388,7 +388,16 @@ function loop(now) {
     for (let x = 0; x < canvas.width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
     for (let y = 0; y < canvas.height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
   }
-  drawCharacter(ctx, canvas.width * 0.5, canvas.height * 0.86, (canvas.height / 280) * zoomLevel);
+  const safeW = Math.max(90, canvas.width - 32);
+  const safeH = Math.max(90, canvas.height - 84);
+  const fitSc = Math.min(safeW / 145, safeH / 268) * zoomLevel;
+  const cx = canvas.width * 0.5 - (10 * fitSc * skeleton.scaleX);
+  const baseY = canvas.height * 0.5 + (130 * fitSc);
+  if (showGrid) {
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(16, baseY); ctx.lineTo(canvas.width - 16, baseY); ctx.stroke();
+  }
+  drawCharacter(ctx, cx, baseY, fitSc);
   requestAnimationFrame(loop);
 }
 syncStatus();
@@ -399,19 +408,21 @@ requestAnimationFrame(loop);
 
 ~~~~js
 export const PART_SPECS = [
-  { id: "head", label: "Kepala", bone: "HEAD", z: 8, w: 68, h: 72, pivot: [0.48, 0.22], ratio: [0.0, 0.0, 1.0, 0.30] },
-  { id: "peci", label: "Peci", bone: "PECI_TIP", z: 9, w: 58, h: 30, pivot: [0.50, 0.15], ratio: [0.15, 0.0, 0.85, 0.13] },
-  { id: "body", label: "Badan", bone: "BODY", z: 5, w: 72, h: 92, pivot: [0.50, 0.18], ratio: [0.20, 0.26, 0.80, 0.62] },
-  { id: "baju_hem", label: "Ujung Baju", bone: "BAJU_HEM", z: 6, w: 76, h: 28, pivot: [0.50, 0.85], ratio: [0.18, 0.56, 0.82, 0.68] },
-  { id: "arm_l", label: "Lengan Atas Ki", bone: "ARM_L", z: 2, w: 28, h: 46, pivot: [0.50, 0.82], ratio: [0.05, 0.28, 0.35, 0.50] },
-  { id: "forearm_l", label: "Lengan Bawah Ki", bone: "FOREARM_L", z: 2, w: 26, h: 44, pivot: [0.50, 0.84], ratio: [0.02, 0.46, 0.32, 0.66] },
-  { id: "arm_r", label: "Lengan Atas Ka", bone: "ARM_R", z: 10, w: 28, h: 46, pivot: [0.50, 0.82], ratio: [0.65, 0.28, 0.95, 0.50] },
-  { id: "forearm_r", label: "Lengan Bawah Ka", bone: "FOREARM_R", z: 11, w: 26, h: 44, pivot: [0.50, 0.84], ratio: [0.68, 0.46, 0.98, 0.66] },
-  { id: "leg_l", label: "Paha & Betis Ki", bone: "LEG_L", z: 3, w: 34, h: 78, pivot: [0.50, 0.88], ratio: [0.24, 0.58, 0.52, 0.92] },
-  { id: "foot_l", label: "Kaki Ki", bone: "FOOT_L", z: 3, w: 42, h: 22, pivot: [0.32, 0.72], ratio: [0.22, 0.88, 0.55, 1.0] },
-  { id: "leg_r", label: "Paha & Betis Ka", bone: "LEG_R", z: 4, w: 34, h: 78, pivot: [0.50, 0.88], ratio: [0.48, 0.58, 0.76, 0.92] },
-  { id: "foot_r", label: "Kaki Ka", bone: "FOOT_R", z: 4, w: 42, h: 22, pivot: [0.32, 0.72], ratio: [0.45, 0.88, 0.80, 1.0] },
-  { id: "umbrella", label: "Payung", bone: "UMBRELLA_CANOPY", z: 12, w: 120, h: 124, pivot: [0.50, 0.14], ratio: [0.45, 0.0, 1.0, 0.65] }
+  { id: "head", label: "Kepala", bone: "HEAD", z: 8, w: 54, h: 58, pivot: [0.48, 0.86], ratio: [0.15, 0.04, 0.85, 0.28] },
+  { id: "peci", label: "Peci", bone: "PECI_TIP", z: 9, w: 52, h: 22, pivot: [0.50, 0.82], ratio: [0.18, 0.0, 0.82, 0.12] },
+  { id: "body", label: "Badan", bone: "BODY", z: 5, w: 54, h: 78, pivot: [0.50, 0.92], ratio: [0.22, 0.26, 0.78, 0.58] },
+  { id: "baju_hem", label: "Ujung Baju", bone: "BAJU_HEM", z: 6, w: 58, h: 24, pivot: [0.50, 0.88], ratio: [0.20, 0.54, 0.80, 0.66] },
+  { id: "arm_l", label: "Lengan Atas Ki", bone: "ARM_L", z: 2, w: 20, h: 38, pivot: [0.50, 0.86], ratio: [0.20, 0.28, 0.45, 0.46] },
+  { id: "forearm_l", label: "Lengan Bawah Ki", bone: "FOREARM_L", z: 2, w: 18, h: 36, pivot: [0.50, 0.86], ratio: [0.25, 0.44, 0.55, 0.60] },
+  { id: "arm_r", label: "Lengan Atas Ka", bone: "ARM_R", z: 10, w: 20, h: 38, pivot: [0.50, 0.86], ratio: [0.20, 0.28, 0.45, 0.46] },
+  { id: "forearm_r", label: "Lengan Bawah Ka", bone: "FOREARM_R", z: 11, w: 18, h: 36, pivot: [0.50, 0.86], ratio: [0.25, 0.44, 0.58, 0.60] },
+  { id: "leg_l", label: "Paha Ki", bone: "LEG_L", z: 3, w: 24, h: 50, pivot: [0.50, 0.88], ratio: [0.28, 0.58, 0.68, 0.78] },
+  { id: "shin_l", label: "Betis Ki", bone: "SHIN_L", z: 3, w: 22, h: 48, pivot: [0.50, 0.88], ratio: [0.28, 0.76, 0.68, 0.93] },
+  { id: "foot_l", label: "Kaki Ki", bone: "FOOT_L", z: 3, w: 32, h: 15, pivot: [0.50, 0.76], ratio: [0.28, 0.91, 0.74, 1.0] },
+  { id: "leg_r", label: "Paha Ka", bone: "LEG_R", z: 4, w: 24, h: 50, pivot: [0.50, 0.88], ratio: [0.28, 0.58, 0.68, 0.78] },
+  { id: "shin_r", label: "Betis Ka", bone: "SHIN_R", z: 4, w: 22, h: 48, pivot: [0.50, 0.88], ratio: [0.28, 0.76, 0.68, 0.93] },
+  { id: "foot_r", label: "Kaki Ka", bone: "FOOT_R", z: 4, w: 32, h: 15, pivot: [0.50, 0.76], ratio: [0.28, 0.91, 0.74, 1.0] },
+  { id: "umbrella", label: "Payung", bone: "UMBRELLA_SHAFT", z: 12, w: 116, h: 132, pivot: [0.50, 0.92], ratio: [0.40, 0.0, 1.0, 0.62] }
 ];
 
 export function cleanSolidBackground(rgba, w, h, tol = 28) {
@@ -615,24 +626,24 @@ export async function importToDST(inputType, payload, rigMode = "assisted") {
 ~~~~js
 export const BONE_TEMPLATE = [
   { name: "ROOT", parent: null, x: 0, y: 0, rot: 0, len: 0 },
-  { name: "BODY", parent: "ROOT", x: 0, y: 108, rot: 90, len: 74 },
-  { name: "HEAD", parent: "BODY", x: 74, y: 0, rot: 0, len: 52 },
-  { name: "PECI_TIP", parent: "HEAD", x: 46, y: 12, rot: -12, len: 20 },
-  { name: "BAJU_HEM", parent: "BODY", x: 6, y: 0, rot: 180, len: 24 },
-  { name: "ARM_L", parent: "BODY", x: 64, y: 8, rot: -172, len: 36 },
-  { name: "FOREARM_L", parent: "ARM_L", x: 36, y: 0, rot: 14, len: 34 },
-  { name: "HAND_L", parent: "FOREARM_L", x: 34, y: 0, rot: 4, len: 14 },
-  { name: "ARM_R", parent: "BODY", x: 64, y: -8, rot: -165, len: 36 },
-  { name: "FOREARM_R", parent: "ARM_R", x: 36, y: 0, rot: 26, len: 34 },
-  { name: "HAND_R", parent: "FOREARM_R", x: 34, y: 0, rot: 8, len: 14 },
-  { name: "UMBRELLA_SHAFT", parent: "HAND_R", x: 10, y: 0, rot: 65, len: 86 },
-  { name: "UMBRELLA_CANOPY", parent: "UMBRELLA_SHAFT", x: 82, y: 0, rot: 0, len: 28 },
-  { name: "LEG_L", parent: "BODY", x: 4, y: 5, rot: -92, len: 46 },
-  { name: "SHIN_L", parent: "LEG_L", x: 46, y: 0, rot: -4, len: 44 },
-  { name: "FOOT_L", parent: "SHIN_L", x: 44, y: 0, rot: 94, len: 24 },
-  { name: "LEG_R", parent: "BODY", x: 4, y: -5, rot: -88, len: 46 },
-  { name: "SHIN_R", parent: "LEG_R", x: 46, y: 0, rot: -4, len: 44 },
-  { name: "FOOT_R", parent: "SHIN_R", x: 44, y: 0, rot: 92, len: 24 }
+  { name: "BODY", parent: "ROOT", x: 0, y: 102, rot: 90, len: 70 },
+  { name: "HEAD", parent: "BODY", x: 70, y: 0, rot: 0, len: 48 },
+  { name: "PECI_TIP", parent: "HEAD", x: 44, y: 12, rot: 90, len: 18 },
+  { name: "BAJU_HEM", parent: "BODY", x: 6, y: 0, rot: 180, len: 20 },
+  { name: "ARM_L", parent: "BODY", x: 60, y: -4, rot: -172, len: 34 },
+  { name: "FOREARM_L", parent: "ARM_L", x: 34, y: 0, rot: 16, len: 32 },
+  { name: "HAND_L", parent: "FOREARM_L", x: 32, y: 0, rot: 8, len: 12 },
+  { name: "ARM_R", parent: "BODY", x: 60, y: 4, rot: 170, len: 34 },
+  { name: "FOREARM_R", parent: "ARM_R", x: 34, y: 0, rot: 55, len: 32 },
+  { name: "HAND_R", parent: "FOREARM_R", x: 32, y: 0, rot: 35, len: 12 },
+  { name: "UMBRELLA_SHAFT", parent: "HAND_R", x: 8, y: 0, rot: 100, len: 122 },
+  { name: "UMBRELLA_CANOPY", parent: "UMBRELLA_SHAFT", x: 118, y: 0, rot: 0, len: 24 },
+  { name: "LEG_L", parent: "BODY", x: 2, y: -3, rot: -176, len: 45 },
+  { name: "SHIN_L", parent: "LEG_L", x: 45, y: 0, rot: -4, len: 45 },
+  { name: "FOOT_L", parent: "SHIN_L", x: 45, y: 0, rot: 90, len: 22 },
+  { name: "LEG_R", parent: "BODY", x: 2, y: 3, rot: 176, len: 45 },
+  { name: "SHIN_R", parent: "LEG_R", x: 45, y: 0, rot: 4, len: 45 },
+  { name: "FOOT_R", parent: "SHIN_R", x: 45, y: 0, rot: 90, len: 22 }
 ];
 
 const DEG = Math.PI / 180;
