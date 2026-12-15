@@ -104,7 +104,7 @@ def generate_16_parts(src_path, out_dir):
         hb = min(rem, key=lambda b: (b[1] + b[3]) * 0.5 + abs((b[2]-b[0]) - (b[3]-b[1])) * 0.4)
         limbs = [b for b in rem if b != hb]
         limbs.sort(key=lambda b: (b[1] + b[3]) * 0.5)
-        arms = sorted(limbs[:2], key=lambda b: b[0]) if len(limbs) >= 2 else [tb, tb]
+        arms = sorted(limbs[:2], key=lambda b: b[0], reverse=True) if len(limbs) >= 2 else [tb, tb]
         legs = sorted(limbs[2:4], key=lambda b: b[0]) if len(limbs) >= 4 else [tb, tb]
     else:
         xs = [x for y in range(h) for x in range(w) if rgba[(y*w+x)*4+3] > 128]
@@ -120,7 +120,7 @@ def generate_16_parts(src_path, out_dir):
     hw, hh, hrgba = crop_rgba(w, h, rgba, hb[0], hy - 2, hb[2], hb[3], 2)
     write_png_rgba(out / "H02.png", hw, hh, hrgba)
     write_png_rgba(out / "H03.png", 2, 2, bytearray(16))
-    ci = ((hh // 2) * hw + (hw // 2)) * 4
+    ci = (min(hh - 1, int(hh * 0.66)) * hw + min(hw - 1, int(hw * 0.68))) * 4
     sr, sg, sb = (hrgba[ci], hrgba[ci+1], hrgba[ci+2]) if hrgba[ci+3] > 200 else (218, 168, 128)
     ew, eh = max(12, hw // 3), max(4, hh // 8)
     ebuf = bytearray(ew * eh * 4)
