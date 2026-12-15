@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>03jadikancerita-esvege — 2D Skeletal Rig Prototype (Opsi B)</title>
+  <link rel="stylesheet" href="./master-base/style.css" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="hud">
+    <div class="top-bar">
+      <span class="badge">OPSI B · SKELETAL RUNTIME</span>
+      <span id="event-pill" class="event-pill">EVENT: ready</span>
+    </div>
+    <div class="controls">
+      <div class="row" id="anim-buttons"></div>
+      <div class="row">
+        <button id="btn-umbrella" class="chip">Payung: Terbuka</button>
+        <button id="btn-expr" class="chip">Ekspresi: Normal</button>
+        <button id="btn-flip" class="chip">Hadap: Kanan</button>
+        <button id="btn-bones" class="chip active">Tulang & IK: ON</button>
+      </div>
+      <div class="row slider-row">
+        <label for="wind-slider">Angin Physics</label>
+        <input id="wind-slider" type="range" min="-20" max="20" value="4" />
+        <span id="wind-val">4</span>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./master-base/app.js"></script>
+</body>
+</html>
