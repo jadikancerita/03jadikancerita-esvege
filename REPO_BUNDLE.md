@@ -1,12 +1,14 @@
-# REPO_BUNDLE — 03jadikancerita-esvege (`0edd744`)
+# REPO_BUNDLE — 03jadikancerita-esvege (`5f63aee`)
 
-Total berkas terbundel: **13**
+Total berkas terbundel: **22**
 
 ## Daftar Berkas
 
 - `.github/workflows/bundle-repo.yml`
 - `.github/workflows/golden-test.yml`
 - `assets/reference/README.md`
+- `assets/rig/character-rig.json`
+- `assets/rig/scene-timeline.json`
 - `index.html`
 - `master-base/animation_engine.js`
 - `master-base/app.js`
@@ -14,9 +16,16 @@ Total berkas terbundel: **13**
 - `master-base/export_engine.js`
 - `master-base/import_engine.js`
 - `master-base/rig_engine.js`
+- `master-base/sheet_slicer_ui.js`
 - `master-base/style.css`
+- `master-base/tiktok_app.js`
+- `master-base/tiktok_rig_engine.js`
+- `master-base/tiktok_studio.css`
+- `master-base/tiktok_timeline.js`
 - `scripts/build_bundle.py`
+- `scripts/build_rig_assets.py`
 - `scripts/preflight.sh`
+- `scripts/slice_character_parts.py`
 
 ## 03jadikancerita-esvege/.github/workflows/bundle-repo.yml
 
@@ -89,28 +98,146 @@ jobs:
 Simpan gambar referensi karakter tampak samping di folder ini dengan nama `ref.png` (atau `ref.jpg`), lalu jalankan `bash runner.sh` untuk unggah ke repo.
 ~~~~
 
+## 03jadikancerita-esvege/assets/rig/character-rig.json
+
+~~~~json
+{
+  "version": "1.0.0",
+  "fps": 30,
+  "totalFrames": 900,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "safeArea": {
+    "left": 100,
+    "right": 850,
+    "top": 180,
+    "bottom": 1500
+  },
+  "groundY": 1520,
+  "sliceMode": "fallback_16_parts",
+  "parts": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "B01",
+    "C01",
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "F01",
+    "F02"
+  ]
+}
+~~~~
+
+## 03jadikancerita-esvege/assets/rig/scene-timeline.json
+
+~~~~json
+{
+  "fps": 30,
+  "durationSec": 30.0,
+  "totalFrames": 900,
+  "segments": [
+    {
+      "id": "idle",
+      "label": "0s Idle",
+      "startFrame": 0,
+      "endFrame": 120,
+      "speed": 0
+    },
+    {
+      "id": "walk",
+      "label": "4s Walk",
+      "startFrame": 120,
+      "endFrame": 270,
+      "speed": 220
+    },
+    {
+      "id": "observe",
+      "label": "9s Observe",
+      "startFrame": 270,
+      "endFrame": 420,
+      "speed": 40
+    },
+    {
+      "id": "jump",
+      "label": "14s Jump",
+      "startFrame": 420,
+      "endFrame": 600,
+      "speed": 260
+    },
+    {
+      "id": "landing",
+      "label": "20s Land",
+      "startFrame": 600,
+      "endFrame": 750,
+      "speed": 90
+    },
+    {
+      "id": "stop",
+      "label": "25s Stop",
+      "startFrame": 750,
+      "endFrame": 900,
+      "speed": 0
+    }
+  ]
+}
+~~~~
+
 ## 03jadikancerita-esvege/index.html
 
 ~~~~html
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>ANIMASI 2D · Mesin Auto-Rig & Sprite</title><link rel="stylesheet" href="./master-base/style.css" /></head>
+<title>9:16 TikTok Rig Studio · 30s (900f)</title><link rel="stylesheet" href="./master-base/tiktok_studio.css" /></head>
 <body><div id="app">
-  <header class="v-head"><strong>ANIMASI 2D</strong><span id="dst-badge" class="badge">DST v1 · Siap</span><button id="btn-settings" class="icon-btn" title="Pengaturan Rig">⚙</button></header>
-  <nav class="stepper"><button class="step active" data-step="1">1 Import</button><span>→</span><button class="step" data-step="2">2 Rig</button><span>→</span><button class="step" data-step="3">3 Gerak</button></nav>
-  <main class="preview-box">
-    <canvas id="stage"></canvas>
-    <div class="input-bar"><label class="in-chip">PNG Mentah<input id="in-raw" type="file" accept="image/*" hidden /></label><label class="in-chip">PNG Modular<input id="in-mod" type="file" accept="image/*" multiple hidden /></label><label class="in-chip">ZIP Karakter<input id="in-zip" type="file" accept=".zip" hidden /></label></div>
-    <div class="stage-bar"><button id="btn-flip" class="tool-btn">Putar</button><button id="btn-zoom" class="tool-btn">Fit 1x</button><button id="btn-grid" class="tool-btn active">Grid</button><button id="btn-rig-overlay" class="tool-btn active">Tulang</button></div>
-  </main>
-  <section class="panel"><div class="panel-title"><span>KARAKTER</span><span id="rig-status" class="sub">Mode: Assisted</span></div><div id="part-chips" class="chip-row"></div><div id="part-detail" class="detail-bar hidden"></div></section>
-  <section class="panel"><div class="panel-title"><span>ANIMASI</span><span id="anim-info" class="sub">Idle · 01/06</span></div><div id="anim-grid" class="anim-grid"></div></section>
-  <section class="panel"><div class="panel-title"><span>Timeline / Frame</span><button id="btn-play" class="mini-btn active">Pause</button></div><div id="timeline-frames" class="frame-row"></div></section>
-  <footer class="v-foot"><button id="btn-open-export" class="cta-btn">EKSPOR SPRITE</button></footer>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <div id="hud" class="hud">
+    <div class="top-bar">
+      <span id="b-time" class="badge">00.0s (0/900f)</span>
+      <span id="b-ground" class="badge ok">Tembus Tanah: 0</span>
+      <span id="b-ik" class="badge ok">IK Flip: 0</span>
+      <span id="b-safe" class="badge ok">Safe Area: OK</span>
+      <button id="btn-hud">HUD</button>
+    </div>
+    <div class="panel-box">
+      <div class="row">
+        <button id="btn-play" class="active">Pause</button><button id="btn-reset">Reset</button>
+        <button id="btn-prev">-1f</button><button id="btn-next">+1f</button>
+        <input id="scrubber" type="range" min="0" max="899" value="0" />
+      </div>
+      <div id="seg-row" class="row"></div>
+      <div class="row">
+        <button id="btn-safe" class="active">Safe Area</button>
+        <button id="btn-debug" class="active">Skeleton/IK</button>
+        <select id="sel-layer"><option value="all">Semua Layer</option><option value="char">Karakter Saja</option><option value="bg">Parallax Saja</option></select>
+        <button id="btn-slicer">Sheet Slicer</button>
+        <button id="btn-export-json">JSON</button>
+        <button id="btn-rec" class="accent">Rekam 30s</button>
+      </div>
+    </div>
+  </div>
 </div>
-<dialog id="dlg-settings" class="modal"><div class="m-head"><strong>Pengaturan Auto-Rig (DST)</strong><button id="close-settings" class="icon-btn">✕</button></div><label class="field">Tingkat Rig<select id="sel-rig-mode"><option value="auto">Auto (AI Otomatis)</option><option value="assisted" selected>Assisted (AI + Koreksi Manual)</option><option value="manual">Manual</option></select></label><button id="btn-load-sample" class="sec-btn">Muat Karakter Contoh</button></dialog>
-<dialog id="dlg-export" class="modal"><div class="m-head"><strong>Export Manager</strong><button id="close-export" class="icon-btn">✕</button></div><label class="field">Pilih Animasi<select id="exp-anim"></select></label><label class="field">Ukuran Sel<select id="exp-size"><option value="160">160 × 180 px</option><option value="240" selected>240 × 260 px</option></select></label><canvas id="exp-preview" class="exp-pv"></canvas><div class="exp-btns"><button id="btn-dl-sheet" class="cta-btn">Unduh Sprite Sheet PNG</button><button id="btn-dl-zip" class="sec-btn">Unduh ZIP DST</button></div></dialog>
-<script type="module" src="./master-base/app.js"></script></body></html>
+<dialog id="dlg-slicer">
+  <strong>Sheet Slicer (16 PNG Transparan)</strong>
+  <div class="row"><label class="file-btn">Pilih Lembar Bagian<input id="in-sheet" type="file" accept="image/*" hidden /></label><button id="close-slicer">Tutup</button></div>
+  <div class="row"><label>Batas Peci <input id="cut-peci" type="range" min="0.05" max="0.25" step="0.01" value="0.12" /></label></div>
+  <div class="row"><label>Batas Leher <input id="cut-neck" type="range" min="0.2" max="0.4" step="0.01" value="0.28" /></label></div>
+  <div class="row"><label>Batas Sarung <input id="cut-waist" type="range" min="0.42" max="0.62" step="0.01" value="0.52" /></label></div>
+  <div class="row"><label>Batas Siku <input id="cut-elbow" type="range" min="0.15" max="0.38" step="0.01" value="0.25" /></label></div>
+  <div class="row"><label>Batas Lutut <input id="cut-knee" type="range" min="0.76" max="0.9" step="0.01" value="0.83" /></label></div>
+  <div class="row"><label>Batas Sandal <input id="cut-ankle" type="range" min="0.88" max="0.98" step="0.01" value="0.94" /></label></div>
+  <div class="row"><button id="btn-apply-slice" class="accent">Potong &amp; Pasang ke Rig</button></div>
+</dialog>
+<script type="module" src="./master-base/tiktok_app.js"></script></body></html>
 ~~~~
 
 ## 03jadikancerita-esvege/master-base/animation_engine.js
@@ -706,6 +833,52 @@ export function validateRig(dst) {
 }
 ~~~~
 
+## 03jadikancerita-esvege/master-base/sheet_slicer_ui.js
+
+~~~~js
+export function sliceSheetInBrowser(img, cuts) {
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+  const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+  const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data;
+  const br = d[0], bg = d[1], bb = d[2];
+  for (let i = 0; i < d.length; i += 4) {
+    if (Math.hypot(d[i] - br, d[i+1] - bg, d[i+2] - bb) < 28) d[i+3] = 0;
+  }
+  ctx.putImageData(id, 0, 0);
+  const crop = (x0, y0, x1, y1) => {
+    const out = document.createElement("canvas");
+    out.width = Math.max(2, Math.round(x1 - x0)); out.height = Math.max(2, Math.round(y1 - y0));
+    out.getContext("2d").drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return out;
+  };
+  const w = c.width, h = c.height;
+  const h02 = crop(0, h * cuts.peciY, w * 0.45, h * cuts.neckY);
+  const h04 = document.createElement("canvas"); h04.width = 18; h04.height = 6;
+  const ectx = h04.getContext("2d"); ectx.fillStyle = "#ba8662"; ectx.fillRect(0, 0, 18, 6);
+  ectx.fillStyle = "#1c1818"; ectx.fillRect(2, 2, 14, 2);
+  return {
+    H01: crop(0, 0, w * 0.45, h * cuts.peciY), H02: h02, H03: h02, H04: h04,
+    B01: crop(0, h * cuts.neckY, w * 0.5, h * cuts.waistY), C01: crop(0, h * cuts.waistY, w * 0.5, h * 0.72),
+    A01: crop(w * 0.5, 0, w * 0.75, h * cuts.elbowY), A02: crop(w * 0.5, h * cuts.elbowY, w * 0.75, h * 0.5),
+    A03: crop(w * 0.75, 0, w, h * cuts.elbowY), A04: crop(w * 0.75, h * cuts.elbowY, w, h * 0.5),
+    L01: crop(0, h * 0.72, w * 0.25, h * cuts.kneeY), L02: crop(0, h * cuts.kneeY, w * 0.25, h * cuts.ankleY), F01: crop(0, h * cuts.ankleY, w * 0.25, h),
+    L03: crop(w * 0.25, h * 0.72, w * 0.5, h * cuts.kneeY), L04: crop(w * 0.25, h * cuts.kneeY, w * 0.5, h * cuts.ankleY), F02: crop(w * 0.25, h * cuts.ankleY, w * 0.5, h)
+  };
+}
+
+export function recordCleanCanvas(canvas, durationMs, onDone) {
+  const stream = canvas.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  rec.onstop = () => onDone(new Blob(chunks, { type: "video/webm" }));
+  rec.start();
+  setTimeout(() => { if (rec.state !== "inactive") rec.stop(); }, durationMs);
+  return rec;
+}
+~~~~
+
 ## 03jadikancerita-esvege/master-base/style.css
 
 ~~~~css
@@ -748,6 +921,315 @@ html,body{height:100dvh;overflow:hidden;background:#0b1120;color:#f1f5f9;font-fa
 .exp-btns{display:flex;flex-direction:column;gap:4px}
 ~~~~
 
+## 03jadikancerita-esvege/master-base/tiktok_app.js
+
+~~~~js
+import { SAFE_AREA, STAGE_W, STAGE_H, TikTokCharacterRig } from "./tiktok_rig_engine.js";
+import { SEGMENTS, TikTokTimeline } from "./tiktok_timeline.js";
+import { sliceSheetInBrowser, recordCleanCanvas } from "./sheet_slicer_ui.js";
+
+const canvas = document.getElementById("stage"), ctx = canvas.getContext("2d");
+const rig = new TikTokCharacterRig(), tl = new TikTokTimeline(rig);
+const sprites = {}, bgs = {};
+let showSafe = true, showDebug = true, layerMode = "all", cleanRecording = false, sheetImg = null;
+
+const PART_IDS = ["H01","H02","H03","H04","B01","C01","A01","A02","A03","A04","L01","L02","L03","L04","F01","F02"];
+for (const id of PART_IDS) { const im = new Image(); im.src = `./assets/parts/${id}.png`; sprites[id] = im; }
+for (const k of ["sky", "mid", "bottom"]) { const im = new Image(); im.src = `./assets/bg/bg-${k}.svg`; bgs[k] = im; }
+
+const segRow = document.getElementById("seg-row"), scrubber = document.getElementById("scrubber");
+for (const s of SEGMENTS) {
+  const b = document.createElement("button"); b.textContent = s.label;
+  b.onclick = () => { tl.evaluate(s.start); scrubber.value = s.start; };
+  segRow.appendChild(b);
+}
+document.getElementById("btn-hud").onclick = () => document.getElementById("hud").classList.toggle("hidden-hud");
+document.getElementById("btn-play").onclick = e => { tl.playing = !tl.playing; e.target.textContent = tl.playing ? "Pause" : "Play"; };
+document.getElementById("btn-reset").onclick = () => { rig.audit = { groundPenetration: 0, ikFlips: 0, safeAreaOut: 0 }; tl.evaluate(0); };
+document.getElementById("btn-prev").onclick = () => { tl.playing = false; tl.evaluate(tl.frame - 1); };
+document.getElementById("btn-next").onclick = () => { tl.playing = false; tl.evaluate(tl.frame + 1); };
+scrubber.oninput = e => { tl.playing = false; tl.evaluate(Number(e.target.value)); };
+document.getElementById("btn-safe").onclick = e => { showSafe = !showSafe; e.target.classList.toggle("active", showSafe); };
+document.getElementById("btn-debug").onclick = e => { showDebug = !showDebug; e.target.classList.toggle("active", showDebug); };
+document.getElementById("sel-layer").onchange = e => { layerMode = e.target.value; };
+document.getElementById("btn-slicer").onclick = () => document.getElementById("dlg-slicer").showModal();
+document.getElementById("close-slicer").onclick = () => document.getElementById("dlg-slicer").close();
+document.getElementById("in-sheet").onchange = e => { const f = e.target.files?.[0]; if (!f) return; const im = new Image(); im.onload = () => { sheetImg = im; }; im.src = URL.createObjectURL(f); };
+document.getElementById("btn-apply-slice").onclick = () => {
+  if (!sheetImg) return;
+  const cuts = { peciY: +document.getElementById("cut-peci").value, neckY: +document.getElementById("cut-neck").value, waistY: +document.getElementById("cut-waist").value, elbowY: +document.getElementById("cut-elbow").value, kneeY: +document.getElementById("cut-knee").value, ankleY: +document.getElementById("cut-ankle").value };
+  Object.assign(sprites, sliceSheetInBrowser(sheetImg, cuts));
+  document.getElementById("dlg-slicer").close();
+};
+document.getElementById("btn-export-json").onclick = () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ pose: rig.pose, audit: rig.audit, frame: tl.frame }, null, 2)], { type: "application/json" })); a.download = "character-rig-export.json"; a.click();
+};
+document.getElementById("btn-rec").onclick = () => {
+  cleanRecording = true; tl.evaluate(0); tl.playing = true;
+  recordCleanCanvas(canvas, 30000, blob => { cleanRecording = false; const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tiktok-9x16-30s.webm"; a.click(); });
+};
+
+let last = performance.now();
+function loop(now) {
+  if (tl.playing && now - last >= 1000 / 30) { last = now; tl.evaluate((tl.frame + 1) % tl.totalFrames); scrubber.value = tl.frame; }
+  ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+  if (layerMode !== "char") {
+    if (bgs.sky.complete) ctx.drawImage(bgs.sky, 0, 0, STAGE_W, STAGE_H);
+    const drawLoopBg = (im, off) => { if (!im.complete) return; const x = -(off % STAGE_W); ctx.drawImage(im, x, 0, STAGE_W * 2, STAGE_H); ctx.drawImage(im, x + STAGE_W * 2, 0, STAGE_W * 2, STAGE_H); };
+    drawLoopBg(bgs.mid, tl.scrollMid); drawLoopBg(bgs.bottom, tl.scrollBot);
+  }
+  if (layerMode !== "bg") rig.draw(ctx, sprites, { showDebug: showDebug && !cleanRecording });
+  if (showSafe && !cleanRecording) {
+    ctx.save(); ctx.strokeStyle = "rgba(56,189,248,.65)"; ctx.setLineDash([12, 8]); ctx.lineWidth = 3;
+    ctx.strokeRect(SAFE_AREA.left, SAFE_AREA.top, SAFE_AREA.right - SAFE_AREA.left, SAFE_AREA.bottom - SAFE_AREA.top); ctx.restore();
+  }
+  document.getElementById("b-time").textContent = `${(tl.frame / 30).toFixed(1)}s (${tl.frame}/900f)`;
+  document.getElementById("b-ground").textContent = `Tembus Tanah: ${rig.audit.groundPenetration}`;
+  document.getElementById("b-ik").textContent = `IK Flip: ${rig.audit.ikFlips}`;
+  document.getElementById("b-safe").textContent = rig.audit.safeAreaOut === 0 ? "Safe Area: OK" : `Out: ${rig.audit.safeAreaOut}`;
+  requestAnimationFrame(loop);
+}
+tl.evaluate(0); requestAnimationFrame(loop);
+~~~~
+
+## 03jadikancerita-esvege/master-base/tiktok_rig_engine.js
+
+~~~~js
+export const SAFE_AREA = { left: 100, right: 850, top: 180, bottom: 1500 };
+export const GROUND_Y = 1520;
+export const STAGE_W = 1080;
+export const STAGE_H = 1920;
+
+export function solveTwoBoneIK(ax, ay, l1, l2, tx, ty, bendDir = 1) {
+  const dx = tx - ax, dy = ty - ay;
+  const maxR = Math.max(1, l1 + l2 - 0.5);
+  const minR = Math.abs(l1 - l2) + 0.5;
+  const dist = Math.min(maxR, Math.max(minR, Math.hypot(dx, dy)));
+  const baseAng = Math.atan2(dy, dx);
+  const cosA = Math.min(1, Math.max(-1, (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)));
+  const a1 = baseAng + bendDir * Math.acos(cosA);
+  const bx = ax + Math.cos(a1) * l1, by = ay + Math.sin(a1) * l1;
+  const a2 = Math.atan2(ty - by, tx - bx);
+  return { a1, a2, bx, by, tx: bx + Math.cos(a2) * l2, ty: by + Math.sin(a2) * l2, flipped: false };
+}
+
+export class TikTokCharacterRig {
+  constructor() {
+    this.x = 460;
+    this.y = GROUND_Y;
+    this.scale = 3.2;
+    this.facing = 1;
+    this.blink = false;
+    this.pose = {
+      pelvisY: -220, torsoRot: 0, headRot: 0, peciRot: 0,
+      armLRot: 0.15, elbowLRot: -0.2, armRRot: -0.15, elbowRRot: -0.2,
+      armIKMixL: 0, armIKMixR: 0, armTargetL: [520, 1180], armTargetR: [540, 1180],
+      footTargetL: [440, GROUND_Y], footTargetR: [480, GROUND_Y],
+      footLockL: true, footLockR: true
+    };
+    this.world = {};
+    this.audit = { groundPenetration: 0, ikFlips: 0, safeAreaOut: 0 };
+  }
+
+  solve() {
+    const p = this.pose, s = this.scale, f = this.facing;
+    const pelvis = { x: this.x, y: this.y + p.pelvisY };
+    const torsoH = 68 * s, neckH = 14 * s;
+    const tx = pelvis.x + Math.sin(p.torsoRot) * torsoH * f;
+    const ty = pelvis.y - Math.cos(p.torsoRot) * torsoH;
+    const head = { x: tx + Math.sin(p.headRot) * neckH * f, y: ty - Math.cos(p.headRot) * neckH, rot: p.headRot };
+    const peci = { x: head.x, y: head.y - 38 * s, rot: p.headRot + p.peciRot };
+
+    const thighL = 44 * s, shinL = 44 * s;
+    const flY = Math.min(GROUND_Y, p.footTargetL[1]);
+    const frY = Math.min(GROUND_Y, p.footTargetR[1]);
+    if (p.footTargetL[1] > GROUND_Y + 0.5 || p.footTargetR[1] > GROUND_Y + 0.5) this.audit.groundPenetration++;
+    const ikL = solveTwoBoneIK(pelvis.x - 6 * f, pelvis.y + 8 * s, thighL, shinL, p.footTargetL[0], flY, f);
+    const ikR = solveTwoBoneIK(pelvis.x + 6 * f, pelvis.y + 8 * s, thighL, shinL, p.footTargetR[0], frY, f);
+    if (ikL.flipped || ikR.flipped) this.audit.ikFlips++;
+
+    const shX = tx, shY = ty + 10 * s, uArm = 38 * s, fArm = 40 * s;
+    const calcArm = (fkA, fkE, mix, tgt) => {
+      const fkEx = shX + Math.sin(fkA) * uArm * f, fkEy = shY + Math.cos(fkA) * uArm;
+      const fkHx = fkEx + Math.sin(fkA + fkE) * fArm * f, fkHy = fkEy + Math.cos(fkA + fkE) * fArm;
+      const ik = solveTwoBoneIK(shX, shY, uArm, fArm, tgt[0], tgt[1], -f);
+      return {
+        ex: fkEx * (1 - mix) + ik.bx * mix, ey: fkEy * (1 - mix) + ik.by * mix,
+        hx: fkHx * (1 - mix) + ik.tx * mix, hy: fkHy * (1 - mix) + ik.ty * mix,
+        a1: fkA * (1 - mix) + (ik.a1 - Math.PI / 2) * mix, a2: (fkA + fkE) * (1 - mix) + (ik.a2 - Math.PI / 2) * mix
+      };
+    };
+    const armL = calcArm(p.armLRot, p.elbowLRot, p.armIKMixL, p.armTargetL);
+    const armR = calcArm(p.armRRot, p.elbowRRot, p.armIKMixR, p.armTargetR);
+    this.world = { pelvis, torso: { x: tx, y: ty, rot: p.torsoRot }, head, peci, ikL, ikR, armL, armR, shX, shY };
+    const topY = peci.y - 24 * s, minX = pelvis.x - 36 * s, maxX = pelvis.x + 36 * s;
+    if (minX < SAFE_AREA.left || maxX > SAFE_AREA.right || topY < SAFE_AREA.top || Math.max(flY, frY) > GROUND_Y + 1) {
+      this.audit.safeAreaOut++;
+    }
+    return this.world;
+  }
+
+  draw(ctx, sprites, opts = {}) {
+    const w = this.solve(), s = this.scale, f = this.facing;
+    ctx.imageSmoothingEnabled = false;
+    const drawPart = (id, x, y, rot, ox = 0.5, oy = 0.15) => {
+      const im = sprites[id]; if (!im) return;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot * f); ctx.scale(f, 1);
+      ctx.drawImage(im, -im.width * s * ox, -im.height * s * oy, im.width * s, im.height * s);
+      ctx.restore();
+    };
+    drawPart("A03", w.shX, w.shY, w.armL.a1);
+    drawPart("A04", w.armL.ex, w.armL.ey, w.armL.a2);
+    drawPart("L03", w.pelvis.x - 4 * f, w.pelvis.y + 6 * s, w.ikL.a1 - Math.PI / 2);
+    drawPart("L04", w.ikL.bx, w.ikL.by, w.ikL.a2 - Math.PI / 2);
+    drawPart("F02", w.ikL.tx, w.ikL.ty, 0, 0.35, 0.5);
+    drawPart("L01", w.pelvis.x + 4 * f, w.pelvis.y + 6 * s, w.ikR.a1 - Math.PI / 2);
+    drawPart("L02", w.ikR.bx, w.ikR.by, w.ikR.a2 - Math.PI / 2);
+    drawPart("F01", w.ikR.tx, w.ikR.ty, 0, 0.35, 0.5);
+    const sarung = sprites["C01"];
+    if (sarung) {
+      const spread = Math.abs(w.ikL.tx - w.ikR.tx) * 0.45;
+      const strips = 6, sw = sarung.width * s + spread, sh = (sarung.height * s) / strips;
+      for (let i = 0; i < strips; i++) {
+        const t = i / strips, curW = sarung.width * s * (1 - t) + sw * t;
+        ctx.drawImage(sarung, 0, (sarung.height / strips) * i, sarung.width, sarung.height / strips,
+          w.pelvis.x - curW * 0.5, w.pelvis.y + i * sh, curW, sh + 1);
+      }
+    }
+    drawPart("B01", w.torso.x, w.torso.y, w.torso.rot, 0.5, 0.05);
+    drawPart("H02", w.head.x, w.head.y, w.head.rot, 0.5, 0.85);
+    drawPart(this.blink ? "H04" : "H03", w.head.x + 12 * s * f, w.head.y - 18 * s, w.head.rot, 0.5, 0.5);
+    drawPart("H01", w.peci.x, w.peci.y, w.peci.rot, 0.5, 0.5);
+    drawPart("A01", w.shX, w.shY, w.armR.a1);
+    drawPart("A02", w.armR.ex, w.armR.ey, w.armR.a2);
+    if (opts.showDebug) this.drawDebug(ctx, w);
+  }
+
+  drawDebug(ctx, w) {
+    ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = "#38bdf8";
+    ctx.beginPath(); ctx.moveTo(w.pelvis.x, w.pelvis.y); ctx.lineTo(w.torso.x, w.torso.y); ctx.lineTo(w.head.x, w.head.y); ctx.stroke();
+    for (const [leg, locked] of [[w.ikL, this.pose.footLockL], [w.ikR, this.pose.footLockR]]) {
+      ctx.strokeStyle = "#f472b6"; ctx.beginPath(); ctx.moveTo(w.pelvis.x, w.pelvis.y); ctx.lineTo(leg.bx, leg.by); ctx.lineTo(leg.tx, leg.ty); ctx.stroke();
+      ctx.fillStyle = locked ? "#22c55e" : "#facc15"; ctx.beginPath(); ctx.arc(leg.tx, leg.ty, 10, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+~~~~
+
+## 03jadikancerita-esvege/master-base/tiktok_studio.css
+
+~~~~css
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#090d16;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif}
+#app{position:relative;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center}
+#stage{height:100dvh;max-width:100vw;aspect-ratio:9/16;background:#1e293b;display:block;image-rendering:pixelated}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:8px}
+.hud.hidden-hud .panel-box{display:none}
+.top-bar,.panel-box{pointer-events:auto;background:rgba(15,23,42,.82);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:6px 8px}
+.top-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;font-size:11px}
+.badge{padding:2px 6px;border-radius:6px;background:#0f172a;border:1px solid #334155;font-variant-numeric:tabular-nums}
+.badge.ok{border-color:#22c55e;color:#86efac}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+button,select,.file-btn{background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:7px;padding:5px 8px;font-size:11px;cursor:pointer}
+button.active{background:#0284c7;border-color:#38bdf8}
+button.accent{background:#16a34a;border-color:#4ade80;font-weight:600}
+input[type=range]{flex:1;min-width:110px}
+dialog{margin:auto;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:12px;padding:12px;width:min(94vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+~~~~
+
+## 03jadikancerita-esvege/master-base/tiktok_timeline.js
+
+~~~~js
+import { GROUND_Y } from "./tiktok_rig_engine.js";
+
+export const SEGMENTS = [
+  { id: "idle", label: "0s Idle", start: 0, end: 120 },
+  { id: "walk", label: "4s Walk", start: 120, end: 270 },
+  { id: "observe", label: "9s Observe", start: 270, end: 420 },
+  { id: "jump", label: "14s Jump", start: 420, end: 600 },
+  { id: "landing", label: "20s Land", start: 600, end: 750 },
+  { id: "stop", label: "25s Stop", start: 750, end: 900 }
+];
+
+export class TikTokTimeline {
+  constructor(rig) {
+    this.rig = rig;
+    this.frame = 0;
+    this.totalFrames = 900;
+    this.fps = 30;
+    this.playing = true;
+    this.scrollMid = 0;
+    this.scrollBot = 0;
+  }
+
+  getSegment(f = this.frame) {
+    return SEGMENTS.find(s => f >= s.start && f < s.end) || SEGMENTS[SEGMENTS.length - 1];
+  }
+
+  evaluate(frameIdx) {
+    const f = Math.max(0, Math.min(this.totalFrames - 1, Math.floor(frameIdx)));
+    this.frame = f;
+    const t = f / this.fps;
+    const seg = this.getSegment(f);
+    const localT = (f - seg.start) / Math.max(1, seg.end - seg.start);
+    const r = this.rig, p = r.pose;
+    r.blink = (f % 95) >= 91;
+    p.armIKMixL = 0; p.armIKMixR = 0;
+    p.peciRot = Math.sin(t * 5) * 0.04;
+
+    if (seg.id === "idle") {
+      const b = Math.sin(t * Math.PI * 2);
+      p.pelvisY = -275 + b * 4; p.torsoRot = b * 0.02; p.headRot = -b * 0.03;
+      p.armLRot = 0.1 + b * 0.04; p.elbowLRot = -0.18; p.armRRot = -0.1 - b * 0.04; p.elbowRRot = -0.18;
+      p.footTargetL = [r.x - 24, GROUND_Y]; p.footTargetR = [r.x + 26, GROUND_Y];
+      p.footLockL = true; p.footLockR = true;
+    } else if (seg.id === "walk") {
+      const cyc = t * Math.PI * 4, s = Math.sin(cyc), c = Math.cos(cyc);
+      p.pelvisY = -273 + Math.abs(c) * 6; p.torsoRot = 0.05 + s * 0.03; p.headRot = -0.03;
+      p.armLRot = -s * 0.42; p.elbowLRot = -0.25 - Math.max(0, s) * 0.2;
+      p.armRRot = s * 0.42; p.elbowRRot = -0.25 - Math.max(0, -s) * 0.2;
+      const liftL = Math.max(0, -c) * 38, liftR = Math.max(0, c) * 38;
+      p.footTargetL = [r.x + s * 68, GROUND_Y - liftL];
+      p.footTargetR = [r.x - s * 68, GROUND_Y - liftR];
+      p.footLockL = liftL < 2; p.footLockR = liftR < 2;
+      this.scrollMid = (f - 120) * 1.8; this.scrollBot = (f - 120) * 6.5;
+    } else if (seg.id === "observe") {
+      const look = Math.sin(localT * Math.PI * 2);
+      p.pelvisY = -275 + look * 3; p.torsoRot = 0.04; p.headRot = look * 0.16;
+      p.armIKMixR = 0.85; p.armTargetR = [r.x + 65, r.y - 310 + look * 10];
+      p.armLRot = 0.12; p.elbowLRot = -0.2;
+      p.footTargetL = [r.x - 24, GROUND_Y]; p.footTargetR = [r.x + 26, GROUND_Y];
+      p.footLockL = true; p.footLockR = true;
+    } else if (seg.id === "jump") {
+      const arc = Math.sin(localT * Math.PI);
+      const jumpH = arc * 220;
+      p.pelvisY = -275 - jumpH + (localT < 0.15 ? 24 : 0);
+      p.torsoRot = -0.08 + arc * 0.16; p.headRot = -0.06;
+      p.armLRot = -0.5 * arc; p.armRRot = -0.65 * arc;
+      p.footTargetL = [r.x - 28 + arc * 25, GROUND_Y - jumpH * 0.85];
+      p.footTargetR = [r.x + 30 - arc * 20, GROUND_Y - jumpH * 0.72];
+      p.footLockL = jumpH < 2; p.footLockR = jumpH < 2;
+      this.scrollMid = 270 + localT * 180; this.scrollBot = 975 + localT * 620;
+    } else if (seg.id === "landing") {
+      const damp = Math.exp(-localT * 5) * Math.cos(localT * Math.PI * 3);
+      p.pelvisY = -275 + damp * 26; p.torsoRot = damp * 0.09; p.headRot = -damp * 0.06;
+      p.armLRot = 0.2 * damp; p.armRRot = -0.2 * damp;
+      p.footTargetL = [r.x - 26, GROUND_Y]; p.footTargetR = [r.x + 28, GROUND_Y];
+      p.footLockL = true; p.footLockR = true;
+    } else {
+      const b = Math.sin(t * Math.PI * 1.5);
+      p.pelvisY = -275 + b * 3; p.torsoRot = 0; p.headRot = b * 0.04;
+      p.armIKMixR = Math.min(1, localT * 3); p.armTargetR = [r.x + 75, r.y - 340 + b * 12];
+      p.footTargetL = [r.x - 24, GROUND_Y]; p.footTargetR = [r.x + 26, GROUND_Y];
+      p.footLockL = true; p.footLockR = true;
+    }
+    return seg;
+  }
+}
+~~~~
+
 ## 03jadikancerita-esvege/scripts/build_bundle.py
 
 ~~~~py
@@ -787,6 +1269,45 @@ if __name__ == "__main__":
     main()
 ~~~~
 
+## 03jadikancerita-esvege/scripts/build_rig_assets.py
+
+~~~~py
+import json, os, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from slice_character_parts import generate_16_parts
+
+cand = os.environ.get("GAMBAR_PART", "")
+if not cand or not pathlib.Path(cand).is_file():
+    refs = sorted(pathlib.Path("assets/reference").glob("*.png"))
+    cand = str(refs[0]) if refs else ""
+
+mode = generate_16_parts(cand, "assets/parts")
+rig = {
+    "version": "1.0.0", "fps": 30, "totalFrames": 900, "canvas": {"width": 1080, "height": 1920},
+    "safeArea": {"left": 100, "right": 850, "top": 180, "bottom": 1500},
+    "groundY": 1520, "sliceMode": mode,
+    "parts": ["H01","H02","H03","H04","B01","C01","A01","A02","A03","A04","L01","L02","L03","L04","F01","F02"]
+}
+timeline = {
+    "fps": 30, "durationSec": 30.0, "totalFrames": 900,
+    "segments": [
+        {"id": "idle", "label": "0s Idle", "startFrame": 0, "endFrame": 120, "speed": 0},
+        {"id": "walk", "label": "4s Walk", "startFrame": 120, "endFrame": 270, "speed": 220},
+        {"id": "observe", "label": "9s Observe", "startFrame": 270, "endFrame": 420, "speed": 40},
+        {"id": "jump", "label": "14s Jump", "startFrame": 420, "endFrame": 600, "speed": 260},
+        {"id": "landing", "label": "20s Land", "startFrame": 600, "endFrame": 750, "speed": 90},
+        {"id": "stop", "label": "25s Stop", "startFrame": 750, "endFrame": 900, "speed": 0}
+    ]
+}
+pathlib.Path("assets/rig/character-rig.json").write_text(json.dumps(rig, indent=2) + chr(10), encoding="utf-8")
+pathlib.Path("assets/rig/scene-timeline.json").write_text(json.dumps(timeline, indent=2) + chr(10), encoding="utf-8")
+
+pathlib.Path("assets/bg/bg-sky.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="65%" stop-color="#334155"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#g)"/><circle cx="820" cy="340" r="78" fill="#fde68a" opacity="0.85"/></svg>' + chr(10), encoding="utf-8")
+pathlib.Path("assets/bg/bg-mid.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1920"><rect x="80" y="980" width="240" height="540" fill="#1e3a5f"/><rect x="420" y="880" width="310" height="640" fill="#172554"/><rect x="860" y="1020" width="260" height="500" fill="#1e3a5f"/><rect x="1240" y="910" width="290" height="610" fill="#172554"/><rect x="1660" y="990" width="320" height="530" fill="#1e3a5f"/></svg>' + chr(10), encoding="utf-8")
+pathlib.Path("assets/bg/bg-bottom.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1920"><rect x="0" y="1520" width="2160" height="400" fill="#0f172a"/><rect x="0" y="1520" width="2160" height="14" fill="#64748b"/><g fill="#94a3b8"><rect x="60" y="1620" width="180" height="14"/><rect x="420" y="1620" width="180" height="14"/><rect x="780" y="1620" width="180" height="14"/><rect x="1140" y="1620" width="180" height="14"/><rect x="1500" y="1620" width="180" height="14"/><rect x="1860" y="1620" width="180" height="14"/></g></svg>' + chr(10), encoding="utf-8")
+print(f"[ASSETS_OK] mode={mode}")
+~~~~
+
 ## 03jadikancerita-esvege/scripts/preflight.sh
 
 ~~~~sh
@@ -812,4 +1333,195 @@ node --input-type=module -e '
   if (reloaded.schema !== "dst-v1" || !reloaded.meta.validated) throw new Error("Roundtrip ZIP gagal");
   console.log("[SMOKE_OK] schema=" + reloaded.schema + " bones=" + sk.bones.length + " anims=" + Object.keys(ANIMATION_DEFS).length + " zipBytes=" + zipBytes.length);
 '
+~~~~
+
+## 03jadikancerita-esvege/scripts/slice_character_parts.py
+
+~~~~py
+import json, math, os, pathlib, struct, zlib
+from collections import deque
+
+def read_png_rgba(path):
+    raw = pathlib.Path(path).read_bytes()
+    assert raw[:8] == b"\x89PNG\r\n\x1a\n", "Bukan file PNG valid"
+    pos, idat, plte, trns = 8, bytearray(), None, None
+    w = h = bd = ct = 0
+    while pos < len(raw):
+        ln = struct.unpack(">I", raw[pos:pos+4])[0]
+        tp = raw[pos+4:pos+8]
+        chunk = raw[pos+8:pos+8+ln]
+        pos += 12 + ln
+        if tp == b"IHDR":
+            w, h, bd, ct = struct.unpack(">IIBB", chunk[:10])
+        elif tp == b"PLTE":
+            plte = chunk
+        elif tp == b"tRNS":
+            trns = chunk
+        elif tp == b"IDAT":
+            idat.extend(chunk)
+        elif tp == b"IEND":
+            break
+    decomp = zlib.decompress(bytes(idat))
+    bpp = {2: 3, 3: 1, 4: 2, 6: 4}[ct]
+    stride = w * bpp
+    recon = bytearray(h * stride)
+    for y in range(h):
+        ftype = decomp[y * (stride + 1)]
+        row = decomp[y * (stride + 1) + 1 : (y + 1) * (stride + 1)]
+        for x in range(stride):
+            a = recon[y * stride + x - bpp] if x >= bpp else 0
+            b = recon[(y - 1) * stride + x] if y > 0 else 0
+            c = recon[(y - 1) * stride + x - bpp] if (y > 0 and x >= bpp) else 0
+            if ftype == 0: val = row[x]
+            elif ftype == 1: val = (row[x] + a) & 0xFF
+            elif ftype == 2: val = (row[x] + b) & 0xFF
+            elif ftype == 3: val = (row[x] + ((a + b) >> 1)) & 0xFF
+            else:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                val = (row[x] + pr) & 0xFF
+            recon[y * stride + x] = val
+    out = bytearray(w * h * 4)
+    for i in range(w * h):
+        if ct == 6:
+            out[i*4:i*4+4] = recon[i*4:i*4+4]
+        elif ct == 2:
+            out[i*4:i*4+3] = recon[i*3:i*3+3]; out[i*4+3] = 255
+        elif ct == 4:
+            g = recon[i*2]; out[i*4:i*4+4] = bytes([g, g, g, recon[i*2+1]])
+        elif ct == 3:
+            idx = recon[i]; out[i*4:i*4+3] = plte[idx*3:idx*3+3]
+            out[i*4+3] = trns[idx] if (trns and idx < len(trns)) else 255
+    return w, h, out
+
+def write_png_rgba(path, w, h, rgba):
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        raw.extend(rgba[y*w*4:(y+1)*w*4])
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
+    pathlib.Path(path).write_bytes(png)
+
+def remove_bg_flood(w, h, rgba, tol=30):
+    corners = [(0,0), (w-1,0), (0,h-1), (w-1,h-1)]
+    vis = bytearray(w * h)
+    q = deque()
+    for cx, cy in corners:
+        idx = cy * w + cx
+        if rgba[idx*4+3] > 200:
+            vis[idx] = 1; q.append((cx, cy, rgba[idx*4], rgba[idx*4+1], rgba[idx*4+2]))
+    while q:
+        x, y, br, bg, bb = q.popleft()
+        i = y * w + x
+        rgba[i*4+3] = 0
+        for nx, ny in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                ni = ny * w + nx
+                if not vis[ni] and rgba[ni*4+3] > 200:
+                    dr = rgba[ni*4] - br; dg = rgba[ni*4+1] - bg; db = rgba[ni*4+2] - bb
+                    if dr*dr + dg*dg + db*db <= tol*tol:
+                        vis[ni] = 1; q.append((nx, ny, br, bg, bb))
+
+def crop_rgba(w, h, rgba, x0, y0, x1, y1, pad=4):
+    x0, y0 = max(0, x0 - pad), max(0, y0 - pad)
+    x1, y1 = min(w, x1 + pad), min(h, y1 + pad)
+    cw, ch = max(2, x1 - x0), max(2, y1 - y0)
+    out = bytearray(cw * ch * 4)
+    for y in range(ch):
+        src_off = ((y0 + y) * w + x0) * 4
+        out[y*cw*4:(y+1)*cw*4] = rgba[src_off:src_off + cw*4]
+    return cw, ch, out
+
+def find_components(w, h, rgba):
+    vis = bytearray(w * h); boxes = []
+    for y in range(h):
+        for x in range(w):
+            i = y * w + x
+            if rgba[i*4+3] > 128 and not vis[i]:
+                q = deque([(x, y)]); vis[i] = 1
+                minx = maxx = x; miny = maxy = y; area = 0
+                while q:
+                    cx, cy = q.popleft(); area += 1
+                    minx, maxx = min(minx, cx), max(maxx, cx)
+                    miny, maxy = min(miny, cy), max(maxy, cy)
+                    for nx, ny in ((cx-1,cy),(cx+1,cy),(cx,cy-1),(cx,cy+1)):
+                        if 0 <= nx < w and 0 <= ny < h:
+                            ni = ny * w + nx
+                            if not vis[ni] and rgba[ni*4+3] > 128:
+                                vis[ni] = 1; q.append((nx, ny))
+                if area >= 24:
+                    boxes.append((minx, miny, maxx + 1, maxy + 1, area))
+    return boxes
+
+def make_rect_part(w, h, fill, border=(24, 24, 32, 255), stripe=None):
+    buf = bytearray(w * h * 4)
+    for y in range(h):
+        for x in range(w):
+            i = (y * w + x) * 4
+            if x < 2 or x >= w - 2 or y < 2 or y >= h - 2:
+                buf[i:i+4] = bytes(border)
+            elif stripe and ((x // 8 + y // 8) % 2 == 0):
+                buf[i:i+4] = bytes(stripe)
+            else:
+                buf[i:i+4] = bytes(fill)
+    return w, h, buf
+
+def generate_16_parts(src_path, out_dir):
+    out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    mode = "fallback_16_parts"
+    if src_path and pathlib.Path(src_path).is_file() and pathlib.Path(src_path).suffix.lower() == ".png":
+        w, h, rgba = read_png_rgba(src_path)
+        remove_bg_flood(w, h, rgba)
+        boxes = sorted(find_components(w, h, rgba), key=lambda b: (b[1] // max(1, h // 3), b[0]))
+        if len(boxes) >= 5:
+            mode = f"sliced_from_{pathlib.Path(src_path).name}"
+            hb = boxes[0]
+            hy = hb[1] + int((hb[3] - hb[1]) * 0.44)
+            write_png_rgba(out / "H01.png", *crop_rgba(w, h, rgba, hb[0], hb[1], hb[2], hy, 3))
+            hw, hh, hrgba = crop_rgba(w, h, rgba, hb[0], hy - 2, hb[2], hb[3], 3)
+            write_png_rgba(out / "H02.png", hw, hh, hrgba)
+            write_png_rgba(out / "H03.png", *make_rect_part(18, 8, (255, 255, 255, 255), (20, 20, 28, 255)))
+            h04 = bytearray(hrgba)
+            ey = max(2, hh // 2)
+            for ex in range(max(4, hw // 3), min(hw - 4, (hw * 3) // 4)):
+                off = (ey * hw + ex) * 4; h04[off:off+4] = b"\x1c\x18\x18\xff"
+            write_png_rgba(out / "H04.png", hw, hh, h04)
+            tb = max(boxes[1:], key=lambda b: (b[2]-b[0])*(b[3]-b[1]))
+            wy = tb[1] + int((tb[3] - tb[1]) * 0.54)
+            write_png_rgba(out / "B01.png", *crop_rgba(w, h, rgba, tb[0], tb[1], tb[2], wy + 4, 3))
+            write_png_rgba(out / "C01.png", *crop_rgba(w, h, rgba, tb[0], wy - 4, tb[2], tb[3], 3))
+            limbs = [b for b in boxes[1:] if b != tb]
+            limbs.sort(key=lambda b: (b[1], b[0]))
+            arms = limbs[:2] if len(limbs) >= 2 else [tb, tb]
+            legs = limbs[2:4] if len(limbs) >= 4 else [tb, tb]
+            for idx, ab in enumerate(arms):
+                el = ab[1] + int((ab[3] - ab[1]) * 0.48)
+                u_id, l_id = ("A01", "A02") if idx == 0 else ("A03", "A04")
+                write_png_rgba(out / f"{u_id}.png", *crop_rgba(w, h, rgba, ab[0], ab[1], ab[2], el + 3, 3))
+                write_png_rgba(out / f"{l_id}.png", *crop_rgba(w, h, rgba, ab[0], el - 3, ab[2], ab[3], 3))
+            for idx, lb in enumerate(legs):
+                kn = lb[1] + int((lb[3] - lb[1]) * 0.46)
+                an = lb[1] + int((lb[3] - lb[1]) * 0.84)
+                u_id, l_id, f_id = ("L01", "L02", "F01") if idx == 0 else ("L03", "L04", "F02")
+                write_png_rgba(out / f"{u_id}.png", *crop_rgba(w, h, rgba, lb[0], lb[1], lb[2], kn + 3, 3))
+                write_png_rgba(out / f"{l_id}.png", *crop_rgba(w, h, rgba, lb[0], kn - 3, lb[2], an + 2, 3))
+                write_png_rgba(out / f"{f_id}.png", *crop_rgba(w, h, rgba, lb[0], an - 2, lb[2], lb[3], 3))
+    if mode == "fallback_16_parts":
+        specs = {
+            "H01": (54, 24, (32, 34, 42, 255), None), "H02": (48, 46, (226, 174, 134, 255), None),
+            "H03": (18, 8, (250, 250, 252, 255), None), "H04": (18, 6, (186, 134, 98, 255), None),
+            "B01": (58, 72, (238, 232, 214, 255), None), "C01": (62, 78, (46, 125, 78, 255), (34, 96, 58, 255)),
+            "A01": (22, 42, (238, 232, 214, 255), None), "A02": (20, 44, (226, 174, 134, 255), None),
+            "A03": (22, 42, (222, 216, 198, 255), None), "A04": (20, 44, (210, 158, 120, 255), None),
+            "L01": (26, 48, (42, 112, 70, 255), None), "L02": (22, 46, (226, 174, 134, 255), None),
+            "L03": (26, 48, (35, 96, 60, 255), None), "L04": (22, 46, (210, 158, 120, 255), None),
+            "F01": (36, 16, (118, 74, 44, 255), None), "F02": (36, 16, (98, 60, 34, 255), None)
+        }
+        for pid, (pw, ph, col, st) in specs.items():
+            write_png_rgba(out / f"{pid}.png", *make_rect_part(pw, ph, col, stripe=st))
+    return mode
 ~~~~
