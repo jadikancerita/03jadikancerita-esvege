@@ -1,135 +1,80 @@
-const DEG2RAD = Math.PI / 180, RAD2DEG = 180 / Math.PI;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const normDeg = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };
+export const BONE_TEMPLATE = [
+  { name: "ROOT", parent: null, x: 0, y: 0, rot: 0, len: 0 },
+  { name: "BODY", parent: "ROOT", x: 0, y: 108, rot: 90, len: 74 },
+  { name: "HEAD", parent: "BODY", x: 74, y: 0, rot: 0, len: 52 },
+  { name: "PECI_TIP", parent: "HEAD", x: 46, y: 12, rot: -12, len: 20 },
+  { name: "BAJU_HEM", parent: "BODY", x: 6, y: 0, rot: 180, len: 24 },
+  { name: "ARM_L", parent: "BODY", x: 64, y: 8, rot: -172, len: 36 },
+  { name: "FOREARM_L", parent: "ARM_L", x: 36, y: 0, rot: 14, len: 34 },
+  { name: "HAND_L", parent: "FOREARM_L", x: 34, y: 0, rot: 4, len: 14 },
+  { name: "ARM_R", parent: "BODY", x: 64, y: -8, rot: -165, len: 36 },
+  { name: "FOREARM_R", parent: "ARM_R", x: 36, y: 0, rot: 26, len: 34 },
+  { name: "HAND_R", parent: "FOREARM_R", x: 34, y: 0, rot: 8, len: 14 },
+  { name: "UMBRELLA_SHAFT", parent: "HAND_R", x: 10, y: 0, rot: 65, len: 86 },
+  { name: "UMBRELLA_CANOPY", parent: "UMBRELLA_SHAFT", x: 82, y: 0, rot: 0, len: 28 },
+  { name: "LEG_L", parent: "BODY", x: 4, y: 5, rot: -92, len: 46 },
+  { name: "SHIN_L", parent: "LEG_L", x: 46, y: 0, rot: -4, len: 44 },
+  { name: "FOOT_L", parent: "SHIN_L", x: 44, y: 0, rot: 94, len: 24 },
+  { name: "LEG_R", parent: "BODY", x: 4, y: -5, rot: -88, len: 46 },
+  { name: "SHIN_R", parent: "LEG_R", x: 46, y: 0, rot: -4, len: 44 },
+  { name: "FOOT_R", parent: "SHIN_R", x: 44, y: 0, rot: 92, len: 24 }
+];
 
-export class Bone {
-  constructor(def, parent = null) {
-    this.name = def.name; this.parent = parent; this.children = [];
-    if (parent) parent.children.push(this);
-    this.setupX = def.x || 0; this.setupY = def.y || 0;
-    this.setupRot = def.rotation || 0; this.length = def.length || 0;
-    this.inherit = def.inherit || "normal";
-    this.setToSetupPose();
-    this.a = 1; this.b = 0; this.c = 0; this.d = 1; this.worldX = 0; this.worldY = 0; this.worldAngle = 0;
-  }
-  setToSetupPose() { this.x = this.setupX; this.y = this.setupY; this.rotation = this.setupRot; this.scaleX = 1; this.scaleY = 1; }
-  resetApplied() { this.ax = this.x; this.ay = this.y; this.arotation = this.rotation; this.ascaleX = this.scaleX; this.ascaleY = this.scaleY; }
-  updateWorld(sx = 1, sy = 1) {
-    const r = this.arotation * DEG2RAD, ca = Math.cos(r), sa = Math.sin(r);
-    const la = ca * this.ascaleX, lb = -sa * this.ascaleY, lc = sa * this.ascaleX, ld = ca * this.ascaleY;
-    if (!this.parent) {
-      this.worldX = this.ax * sx; this.worldY = this.ay * sy;
-      this.a = la * sx; this.b = lb * sx; this.c = lc * sy; this.d = ld * sy;
-    } else {
-      const p = this.parent;
-      this.worldX = p.a * this.ax + p.b * this.ay + p.worldX;
-      this.worldY = p.c * this.ax + p.d * this.ay + p.worldY;
-      if (this.inherit === "noRotationOrReflection") { this.a = this.ascaleX * sx; this.b = 0; this.c = 0; this.d = this.ascaleY * sy; }
-      else { this.a = p.a * la + p.b * lc; this.b = p.a * lb + p.b * ld; this.c = p.c * la + p.d * lc; this.d = p.c * lb + p.d * ld; }
-    }
-    this.worldAngle = Math.atan2(this.c, this.a) * RAD2DEG;
-  }
-  updateSubtree(sx = 1, sy = 1) { this.updateWorld(sx, sy); for (const ch of this.children) ch.updateSubtree(sx, sy); }
-}
-
-export class IkConstraint {
-  constructor(name, b1, b2, target, bendDir = 1, mix = 1) { Object.assign(this, { name, b1, b2, target, bendDir, mix }); }
-  solve(sx = 1, sy = 1) {
-    if (this.mix <= 0) return;
-    const px = this.b1.worldX, py = this.b1.worldY, tx = this.target.worldX, ty = this.target.worldY;
-    const l1 = this.b1.length * Math.abs(sx), l2 = this.b2.length * Math.abs(sx), dir = this.bendDir * (sx < 0 ? -1 : 1);
-    const dx = tx - px, dy = ty - py, dist = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + 0.01, l1 + l2 - 0.01);
-    const a2 = dir * Math.acos(clamp((dist * dist - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1));
-    const a1 = Math.atan2(dy, dx) - Math.atan2(l2 * Math.sin(a2), l1 + l2 * Math.cos(a2));
-    const pAngle = this.b1.parent ? this.b1.parent.worldAngle : 0;
-    this.b1.arotation += normDeg(normDeg(a1 * RAD2DEG - pAngle) - this.b1.arotation) * this.mix;
-    this.b2.arotation += normDeg(normDeg(a2 * RAD2DEG) - this.b2.arotation) * this.mix;
-    this.b1.updateSubtree(sx, sy);
-  }
-}
-
-export class PhysicsConstraint {
-  constructor(name, bone, opts = {}) {
-    this.name = name; this.bone = bone; this.inertia = opts.inertia ?? 0.65; this.stiffness = opts.stiffness ?? 110;
-    this.damping = opts.damping ?? 0.86; this.wind = opts.wind ?? 1; this.gravity = opts.gravity ?? -8;
-    this.angleOffset = 0; this.vel = 0; this.lastX = null;
-  }
-  reset() { this.angleOffset = 0; this.vel = 0; this.lastX = null; }
-  solve(dt, windX = 0, sx = 1, sy = 1) {
-    const step = clamp(dt, 0.001, 0.05), bx = this.bone.worldX;
-    if (this.lastX === null) this.lastX = bx;
-    const vx = (bx - this.lastX) / step; this.lastX = bx;
-    const acc = (-vx * this.inertia * 0.08 * sx) + (windX * this.wind * 1.4 * sx) + this.gravity - this.angleOffset * this.stiffness;
-    this.vel = (this.vel + acc * step) * Math.pow(this.damping, step * 60);
-    this.angleOffset = clamp(this.angleOffset + this.vel * step, -42, 42);
-    this.bone.arotation += this.angleOffset; this.bone.updateSubtree(sx, sy);
-  }
-}
-
+const DEG = Math.PI / 180;
 export class Skeleton {
-  constructor(boneDefs) {
-    this.bones = []; this.boneMap = new Map();
-    for (const d of boneDefs) { const b = new Bone(d, d.parent ? this.boneMap.get(d.parent) : null); this.bones.push(b); this.boneMap.set(b.name, b); }
-    this.iks = []; this.physics = []; this.scaleX = 1; this.scaleY = 1;
+  constructor(defs = BONE_TEMPLATE) {
+    this.scaleX = 1;
+    this.bones = defs.map(d => ({ ...d, baseX: d.x, baseY: d.y, baseRot: d.rot, worldX: 0, worldY: 0, worldAngle: 0 }));
+    this.map = new Map(this.bones.map(b => [b.name, b]));
+    this.spring = { peci: 0, hem: 0, canopy: 0, velP: 0, velH: 0, velC: 0 };
   }
-  bone(name) { return this.boneMap.get(name); }
-  setToSetupPose() { for (const b of this.bones) b.setToSetupPose(); }
-  update(dt, windX = 0) {
-    for (const b of this.bones) b.resetApplied();
-    for (const b of this.bones) b.updateWorld(this.scaleX, this.scaleY);
-    for (const ik of this.iks) ik.solve(this.scaleX, this.scaleY);
-    for (const ph of this.physics) ph.solve(dt, windX, this.scaleX, this.scaleY);
-  }
-}
-
-export class AnimationPlayer {
-  constructor(skeleton, animations, onEvent = () => {}) {
-    this.skeleton = skeleton; this.animations = animations; this.onEvent = onEvent;
-    this.current = null; this.time = 0; this.paused = false; this.prevPose = null; this.blendDur = 0.14; this.blendTime = 0;
-  }
-  play(name) {
-    if (!this.animations[name] || this.current === name) return;
-    if (this.current) { this.prevPose = new Map(this.skeleton.bones.map(b => [b.name, { x: b.x, y: b.y, rotation: b.rotation }])); this.blendTime = 0; }
-    this.current = name; this.time = 0;
-  }
-  setNormalizedTime(u) { const a = this.animations[this.current]; if (a) { this.time = clamp(u, 0, 0.9999) * a.duration; this.prevPose = null; this.applyAt(this.time); } }
-  applyAt(t) {
-    const anim = this.animations[this.current]; if (!anim) return;
-    this.skeleton.setToSetupPose();
-    for (const [bName, keys] of Object.entries(anim.tracks)) {
-      const b = this.skeleton.bone(bName); if (!b) continue;
-      const p = sampleTrack(keys, t);
-      if (p.x !== undefined) b.x += p.x; if (p.y !== undefined) b.y += p.y; if (p.rotation !== undefined) b.rotation += p.rotation;
-    }
-  }
-  update(dt) {
-    const anim = this.animations[this.current]; if (!anim) return;
-    if (!this.paused) {
-      const prevT = this.time; this.time += dt;
-      if (anim.events) {
-        const tm = this.time % anim.duration, pm = prevT % anim.duration;
-        for (const ev of anim.events) if (pm <= tm ? (ev.t >= pm && ev.t < tm) : (ev.t >= pm || ev.t < tm)) this.onEvent(ev.name);
-      }
-    }
-    const t = anim.loop === false ? Math.min(this.time, anim.duration) : (this.time % anim.duration);
-    this.applyAt(t);
-    if (this.prevPose && this.blendTime < this.blendDur) {
-      this.blendTime += dt; const w = clamp(this.blendTime / this.blendDur, 0, 1);
-      for (const b of this.skeleton.bones) { const p = this.prevPose.get(b.name); if (!p) continue; b.x = p.x + (b.x - p.x) * w; b.y = p.y + (b.y - p.y) * w; b.rotation = p.rotation + normDeg(b.rotation - p.rotation) * w; }
+  bone(name) { return this.map.get(name); }
+  resetPose() { for (const b of this.bones) { b.x = b.baseX; b.y = b.baseY; b.rot = b.baseRot; } }
+  update(dt = 0.016, wind = 4) {
+    const s = this.spring;
+    s.velP = (s.velP + (wind * 0.45 - s.peci * 18) * dt) * 0.86; s.peci += s.velP * dt;
+    s.velH = (s.velH + (wind * 0.55 - s.hem * 15) * dt) * 0.85; s.hem += s.velH * dt;
+    s.velC = (s.velC + (wind * 0.35 - s.canopy * 22) * dt) * 0.88; s.canopy += s.velC * dt;
+    const pTip = this.bone("PECI_TIP"), hem = this.bone("BAJU_HEM"), can = this.bone("UMBRELLA_CANOPY");
+    if (pTip) pTip.rot += s.peci;
+    if (hem) hem.rot += s.hem;
+    if (can) can.rot += s.canopy;
+    for (const b of this.bones) {
+      if (!b.parent) { b.worldX = b.x; b.worldY = b.y; b.worldAngle = b.rot; continue; }
+      const p = this.map.get(b.parent), rad = p.worldAngle * DEG;
+      b.worldX = p.worldX + Math.cos(rad) * b.x - Math.sin(rad) * b.y;
+      b.worldY = p.worldY + Math.sin(rad) * b.x + Math.cos(rad) * b.y;
+      b.worldAngle = p.worldAngle + b.rot;
     }
   }
 }
 
-function sampleTrack(keys, t) {
-  if (keys.length === 1 || t <= keys[0].t) return keys[0];
-  const last = keys[keys.length - 1]; if (t >= last.t) return last;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const a = keys[i], b = keys[i + 1];
-    if (t >= a.t && t <= b.t) {
-      const u = (t - a.t) / Math.max(0.0001, b.t - a.t), s = u * u * (3 - 2 * u), out = {};
-      for (const k of ["x", "y", "rotation"]) if (a[k] !== undefined || b[k] !== undefined) out[k] = (a[k] ?? 0) + ((b[k] ?? 0) - (a[k] ?? 0)) * s;
-      return out;
+export function autoRigDST(dst, mode = "assisted") {
+  dst.meta.rigMode = mode;
+  if (!dst.skeleton || !Array.isArray(dst.skeleton.bones) || dst.skeleton.bones.length === 0) {
+    dst.skeleton = { bones: BONE_TEMPLATE.map(b => ({ ...b })), ik: ["LEG_L", "LEG_R"], physics: ["PECI_TIP", "BAJU_HEM", "UMBRELLA_CANOPY"] };
+  }
+  return validateRig(dst);
+}
+
+export function validateRig(dst) {
+  const issues = [];
+  const sk = new Skeleton(dst.skeleton.bones);
+  for (const rotTest of [-25, 0, 25]) {
+    sk.resetPose();
+    if (sk.bone("ARM_R")) sk.bone("ARM_R").rot += rotTest;
+    if (sk.bone("LEG_R")) sk.bone("LEG_R").rot += rotTest;
+    sk.update(0.016, 4);
+    for (const b of sk.bones) {
+      if (!Number.isFinite(b.worldX) || !Number.isFinite(b.worldY)) issues.push(`Sendi ${b.name} tidak valid`);
     }
   }
-  return last;
+  for (const [partId, part] of Object.entries(dst.parts || {})) {
+    if (!sk.bone(part.bone)) issues.push(`Bagian ${partId} menunjuk tulang tidak dikenal: ${part.bone}`);
+    const [px, py] = part.pivot || [0.5, 0.5];
+    if (px < -0.2 || px > 1.2 || py < -0.2 || py > 1.2) issues.push(`Pivot ${partId} di luar batas wajar`);
+  }
+  dst.meta.validated = issues.length === 0;
+  dst.meta.issues = issues;
+  return { valid: issues.length === 0, issues };
 }

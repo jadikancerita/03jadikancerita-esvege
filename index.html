@@ -1,23 +1,19 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>ESVEGE · 2D Rig Studio</title><link rel="stylesheet" href="./master-base/style.css" /></head>
+<title>ANIMASI 2D · Mesin Auto-Rig & Sprite</title><link rel="stylesheet" href="./master-base/style.css" /></head>
 <body><div id="app">
-  <header id="topbar">
-    <div class="brand"><span class="dot"></span><strong>ESVEGE</strong><span id="part-count" class="pill">0/8</span><span id="frame-info" class="pill">01/06</span><span id="event-pill" class="pill gold">ready</span></div>
-    <div class="actions">
-      <button id="btn-parts" class="btn">Bagian</button>
-      <button id="btn-vectorize" class="btn">PNG→SVG</button>
-      <button id="btn-export" class="btn accent">Ekspor</button>
-    </div>
-  </header>
-  <main id="viewport"><canvas id="stage"></canvas>
-    <div class="float-left"><label class="glass-btn">+ Ref<input id="file-ref" type="file" accept="image/*" hidden /></label><button id="btn-ref-mode" class="glass-btn">Ref: Off</button></div>
-    <div class="zoom-bar"><button id="btn-zin" class="glass-btn">+</button><button id="btn-zreset" class="glass-btn">1:1</button><button id="btn-zout" class="glass-btn">-</button></div>
-    <div id="empty-stage" class="empty-card"><h3>Kanvas Rig Siap</h3><p>Unggah potongan bagian tubuh PNG atau konversi PNG ke SVG untuk menampilkan karakter.</p><div class="empty-actions"><button id="empty-btn-parts" class="btn accent">+ Unggah 8 Bagian</button><button id="empty-btn-vec" class="btn">Konversi PNG→SVG</button></div></div>
+  <header class="v-head"><strong>ANIMASI 2D</strong><span id="dst-badge" class="badge">DST v1 · Siap</span><button id="btn-settings" class="icon-btn" title="Pengaturan Rig">⚙</button></header>
+  <nav class="stepper"><button class="step active" data-step="1">1 Import</button><span>→</span><button class="step" data-step="2">2 Rig</button><span>→</span><button class="step" data-step="3">3 Gerak</button></nav>
+  <main class="preview-box">
+    <canvas id="stage"></canvas>
+    <div class="input-bar"><label class="in-chip">PNG Mentah<input id="in-raw" type="file" accept="image/*" hidden /></label><label class="in-chip">PNG Modular<input id="in-mod" type="file" accept="image/*" multiple hidden /></label><label class="in-chip">ZIP Karakter<input id="in-zip" type="file" accept=".zip" hidden /></label></div>
+    <div class="stage-bar"><button id="btn-flip" class="tool-btn">Putar</button><button id="btn-zoom" class="tool-btn">Zoom 1x</button><button id="btn-grid" class="tool-btn active">Grid</button><button id="btn-rig-overlay" class="tool-btn active">Tulang</button></div>
   </main>
-  <footer id="dock"><div id="anim-buttons" class="anim-grid"></div><div class="tool-row"><button id="btn-play" class="chip active">Pause</button><button id="btn-prev" class="chip">&lsaquo;</button><button id="btn-next" class="chip">&rsaquo;</button><button id="btn-umbrella" class="chip">Payung</button><button id="btn-flip" class="chip">Kanan</button><button id="btn-bones" class="chip">Tulang</button><label class="wind-box">Angin<input id="wind-slider" type="range" min="-20" max="20" value="4" /></label></div></footer>
+  <section class="panel"><div class="panel-title"><span>KARAKTER</span><span id="rig-status" class="sub">Mode: Assisted</span></div><div id="part-chips" class="chip-row"></div><div id="part-detail" class="detail-bar hidden"></div></section>
+  <section class="panel"><div class="panel-title"><span>ANIMASI</span><span id="anim-info" class="sub">Idle · 01/06</span></div><div id="anim-grid" class="anim-grid"></div></section>
+  <section class="panel"><div class="panel-title"><span>Timeline / Frame</span><button id="btn-play" class="mini-btn active">Pause</button></div><div id="timeline-frames" class="frame-row"></div></section>
+  <footer class="v-foot"><button id="btn-open-export" class="cta-btn">EKSPOR SPRITE</button></footer>
 </div>
-<dialog id="modal-parts" class="modal"><div class="modal-head"><strong>8 Bagian Karakter (PNG / SVG)</strong><button id="close-parts" class="glass-btn">Tutup</button></div><p class="hint">Unggah potongan bagian tubuh transparan (latar putih polos otomatis dibersihkan).</p><div id="parts-list" class="parts-grid"></div></dialog>
-<dialog id="modal-export" class="modal"><div class="modal-head"><strong>Ekspor Sprite Sheet</strong><button id="close-export" class="glass-btn">Tutup</button></div><div class="exp-controls"><select id="exp-anim"></select><button id="btn-render-sheet" class="btn accent">Unduh PNG</button></div><div class="preview-wrap"><canvas id="sheet-preview"></canvas></div><p id="exp-status" class="hint">Pilih siklus animasi lalu klik Unduh PNG.</p></dialog>
-<dialog id="modal-vectorize" class="modal"><div class="modal-head"><strong>Konverter PNG → SVG</strong><button id="close-vectorize" class="glass-btn">Tutup</button></div><div class="exp-controls"><label class="btn">Pilih PNG<input id="vec-file" type="file" accept="image/png,image/webp,image/jpeg" hidden /></label><select id="vec-mode"><option value="pixel">Pixel-Exact</option><option value="trace">Curve-Trace</option></select><select id="vec-colors"><option value="8">8 Warna</option><option value="16" selected>16 Warna</option><option value="32">32 Warna</option></select></div><div class="preview-wrap dual"><canvas id="vec-src-pv"></canvas><canvas id="vec-out-pv"></canvas></div><p id="vec-metrics" class="hint">Unggah PNG untuk menghitung exactRatio, PSNR, SSIM, dan ΔE.</p><div class="exp-controls"><select id="vec-target-slot"></select><button id="btn-vec-apply" class="btn accent" disabled>Pasang</button><button id="btn-vec-dl" class="btn" disabled>Unduh SVG</button></div></dialog>
+<dialog id="dlg-settings" class="modal"><div class="m-head"><strong>Pengaturan Auto-Rig (DST)</strong><button id="close-settings" class="icon-btn">✕</button></div><label class="field">Tingkat Rig<select id="sel-rig-mode"><option value="auto">Auto (AI Otomatis)</option><option value="assisted" selected>Assisted (AI + Koreksi Manual)</option><option value="manual">Manual</option></select></label><button id="btn-load-sample" class="sec-btn">Muat Karakter Contoh</button></dialog>
+<dialog id="dlg-export" class="modal"><div class="m-head"><strong>Export Manager</strong><button id="close-export" class="icon-btn">✕</button></div><label class="field">Pilih Animasi<select id="exp-anim"></select></label><label class="field">Ukuran Sel<select id="exp-size"><option value="160">160 × 180 px</option><option value="240" selected>240 × 260 px</option></select></label><canvas id="exp-preview" class="exp-pv"></canvas><div class="exp-btns"><button id="btn-dl-sheet" class="cta-btn">Unduh Sprite Sheet PNG</button><button id="btn-dl-zip" class="sec-btn">Unduh ZIP DST</button></div></dialog>
 <script type="module" src="./master-base/app.js"></script></body></html>
