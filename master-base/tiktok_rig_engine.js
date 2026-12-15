@@ -73,7 +73,8 @@ export class TikTokCharacterRig {
   }
 
   draw(ctx, sprites, opts = {}) {
-    const w = this.solve(), s = this.scale, f = this.facing;
+    const refH = sprites["B01"]?.naturalHeight || sprites["B01"]?.height || 72;
+    const w = this.solve(), s = this.scale * (72 / Math.max(24, refH)), f = this.facing;
     ctx.imageSmoothingEnabled = false;
     const drawPart = (id, x, y, rot, ox = 0.5, oy = 0.15) => {
       const im = sprites[id]; if (!im) return;

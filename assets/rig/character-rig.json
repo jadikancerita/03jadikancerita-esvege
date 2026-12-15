@@ -13,7 +13,7 @@
     "bottom": 1500
   },
   "groundY": 1520,
-  "sliceMode": "fallback_16_parts",
+  "sliceMode": "sliced_from_ref.png_boxes_7",
   "parts": [
     "H01",
     "H02",
