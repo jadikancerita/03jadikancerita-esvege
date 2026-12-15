@@ -1,0 +1,49 @@
+{
+  "fps": 30,
+  "durationSec": 30.0,
+  "totalFrames": 900,
+  "segments": [
+    {
+      "id": "idle",
+      "label": "0s Idle",
+      "startFrame": 0,
+      "endFrame": 120,
+      "speed": 0
+    },
+    {
+      "id": "walk",
+      "label": "4s Walk",
+      "startFrame": 120,
+      "endFrame": 270,
+      "speed": 220
+    },
+    {
+      "id": "observe",
+      "label": "9s Observe",
+      "startFrame": 270,
+      "endFrame": 420,
+      "speed": 40
+    },
+    {
+      "id": "jump",
+      "label": "14s Jump",
+      "startFrame": 420,
+      "endFrame": 600,
+      "speed": 260
+    },
+    {
+      "id": "landing",
+      "label": "20s Land",
+      "startFrame": 600,
+      "endFrame": 750,
+      "speed": 90
+    },
+    {
+      "id": "stop",
+      "label": "25s Stop",
+      "startFrame": 750,
+      "endFrame": 900,
+      "speed": 0
+    }
+  ]
+}

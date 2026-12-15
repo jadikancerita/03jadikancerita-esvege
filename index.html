@@ -1,19 +1,43 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>ANIMASI 2D · Mesin Auto-Rig & Sprite</title><link rel="stylesheet" href="./master-base/style.css" /></head>
+<title>9:16 TikTok Rig Studio · 30s (900f)</title><link rel="stylesheet" href="./master-base/tiktok_studio.css" /></head>
 <body><div id="app">
-  <header class="v-head"><strong>ANIMASI 2D</strong><span id="dst-badge" class="badge">DST v1 · Siap</span><button id="btn-settings" class="icon-btn" title="Pengaturan Rig">⚙</button></header>
-  <nav class="stepper"><button class="step active" data-step="1">1 Import</button><span>→</span><button class="step" data-step="2">2 Rig</button><span>→</span><button class="step" data-step="3">3 Gerak</button></nav>
-  <main class="preview-box">
-    <canvas id="stage"></canvas>
-    <div class="input-bar"><label class="in-chip">PNG Mentah<input id="in-raw" type="file" accept="image/*" hidden /></label><label class="in-chip">PNG Modular<input id="in-mod" type="file" accept="image/*" multiple hidden /></label><label class="in-chip">ZIP Karakter<input id="in-zip" type="file" accept=".zip" hidden /></label></div>
-    <div class="stage-bar"><button id="btn-flip" class="tool-btn">Putar</button><button id="btn-zoom" class="tool-btn">Fit 1x</button><button id="btn-grid" class="tool-btn active">Grid</button><button id="btn-rig-overlay" class="tool-btn active">Tulang</button></div>
-  </main>
-  <section class="panel"><div class="panel-title"><span>KARAKTER</span><span id="rig-status" class="sub">Mode: Assisted</span></div><div id="part-chips" class="chip-row"></div><div id="part-detail" class="detail-bar hidden"></div></section>
-  <section class="panel"><div class="panel-title"><span>ANIMASI</span><span id="anim-info" class="sub">Idle · 01/06</span></div><div id="anim-grid" class="anim-grid"></div></section>
-  <section class="panel"><div class="panel-title"><span>Timeline / Frame</span><button id="btn-play" class="mini-btn active">Pause</button></div><div id="timeline-frames" class="frame-row"></div></section>
-  <footer class="v-foot"><button id="btn-open-export" class="cta-btn">EKSPOR SPRITE</button></footer>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <div id="hud" class="hud">
+    <div class="top-bar">
+      <span id="b-time" class="badge">00.0s (0/900f)</span>
+      <span id="b-ground" class="badge ok">Tembus Tanah: 0</span>
+      <span id="b-ik" class="badge ok">IK Flip: 0</span>
+      <span id="b-safe" class="badge ok">Safe Area: OK</span>
+      <button id="btn-hud">HUD</button>
+    </div>
+    <div class="panel-box">
+      <div class="row">
+        <button id="btn-play" class="active">Pause</button><button id="btn-reset">Reset</button>
+        <button id="btn-prev">-1f</button><button id="btn-next">+1f</button>
+        <input id="scrubber" type="range" min="0" max="899" value="0" />
+      </div>
+      <div id="seg-row" class="row"></div>
+      <div class="row">
+        <button id="btn-safe" class="active">Safe Area</button>
+        <button id="btn-debug" class="active">Skeleton/IK</button>
+        <select id="sel-layer"><option value="all">Semua Layer</option><option value="char">Karakter Saja</option><option value="bg">Parallax Saja</option></select>
+        <button id="btn-slicer">Sheet Slicer</button>
+        <button id="btn-export-json">JSON</button>
+        <button id="btn-rec" class="accent">Rekam 30s</button>
+      </div>
+    </div>
+  </div>
 </div>
-<dialog id="dlg-settings" class="modal"><div class="m-head"><strong>Pengaturan Auto-Rig (DST)</strong><button id="close-settings" class="icon-btn">✕</button></div><label class="field">Tingkat Rig<select id="sel-rig-mode"><option value="auto">Auto (AI Otomatis)</option><option value="assisted" selected>Assisted (AI + Koreksi Manual)</option><option value="manual">Manual</option></select></label><button id="btn-load-sample" class="sec-btn">Muat Karakter Contoh</button></dialog>
-<dialog id="dlg-export" class="modal"><div class="m-head"><strong>Export Manager</strong><button id="close-export" class="icon-btn">✕</button></div><label class="field">Pilih Animasi<select id="exp-anim"></select></label><label class="field">Ukuran Sel<select id="exp-size"><option value="160">160 × 180 px</option><option value="240" selected>240 × 260 px</option></select></label><canvas id="exp-preview" class="exp-pv"></canvas><div class="exp-btns"><button id="btn-dl-sheet" class="cta-btn">Unduh Sprite Sheet PNG</button><button id="btn-dl-zip" class="sec-btn">Unduh ZIP DST</button></div></dialog>
-<script type="module" src="./master-base/app.js"></script></body></html>
+<dialog id="dlg-slicer">
+  <strong>Sheet Slicer (16 PNG Transparan)</strong>
+  <div class="row"><label class="file-btn">Pilih Lembar Bagian<input id="in-sheet" type="file" accept="image/*" hidden /></label><button id="close-slicer">Tutup</button></div>
+  <div class="row"><label>Batas Peci <input id="cut-peci" type="range" min="0.05" max="0.25" step="0.01" value="0.12" /></label></div>
+  <div class="row"><label>Batas Leher <input id="cut-neck" type="range" min="0.2" max="0.4" step="0.01" value="0.28" /></label></div>
+  <div class="row"><label>Batas Sarung <input id="cut-waist" type="range" min="0.42" max="0.62" step="0.01" value="0.52" /></label></div>
+  <div class="row"><label>Batas Siku <input id="cut-elbow" type="range" min="0.15" max="0.38" step="0.01" value="0.25" /></label></div>
+  <div class="row"><label>Batas Lutut <input id="cut-knee" type="range" min="0.76" max="0.9" step="0.01" value="0.83" /></label></div>
+  <div class="row"><label>Batas Sandal <input id="cut-ankle" type="range" min="0.88" max="0.98" step="0.01" value="0.94" /></label></div>
+  <div class="row"><button id="btn-apply-slice" class="accent">Potong &amp; Pasang ke Rig</button></div>
+</dialog>
+<script type="module" src="./master-base/tiktok_app.js"></script></body></html>

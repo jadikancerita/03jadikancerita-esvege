@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "fps": 30,
+  "totalFrames": 900,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "safeArea": {
+    "left": 100,
+    "right": 850,
+    "top": 180,
+    "bottom": 1500
+  },
+  "groundY": 1520,
+  "sliceMode": "fallback_16_parts",
+  "parts": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "B01",
+    "C01",
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "F01",
+    "F02"
+  ]
+}
