@@ -5,10 +5,29 @@ import { sliceSheetInBrowser, recordCleanCanvas } from "./sheet_slicer_ui.js";
 const canvas = document.getElementById("stage"), ctx = canvas.getContext("2d");
 const rig = new TikTokCharacterRig(), tl = new TikTokTimeline(rig);
 const sprites = {}, bgs = {};
-let showSafe = true, showDebug = true, layerMode = "all", cleanRecording = false, sheetImg = null;
+let showSafe = true, showDebug = true, layerMode = "all", cleanRecording = false, sheetImg = null, moduleLayout = null;
 
-const PART_IDS = ["H01","H02","H03","H04","B01","C01","A01","A02","A03","A04","L01","L02","L03","L04","F01","F02"];
-for (const id of PART_IDS) { const im = new Image(); im.src = `./assets/parts/${id}.png`; sprites[id] = im; }
+const PART_IDS = ["H01","H02","N01","H04","B01","C01","A01","A02","A03","A04","A05","A06","L01","L02","L03","L04","F01","F02"];
+for (const id of PART_IDS) {
+  const im = new Image();
+  im.onerror = () => console.error(`Modul karakter gagal dimuat: ${id}`);
+  im.src = `./assets/parts/asli/${id}.svg`;
+  sprites[id] = im;
+}
+fetch("./assets/rig/asli-modules.json")
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
+  .then(manifest => {
+    if (!Array.isArray(manifest.parts) || manifest.parts.length !== PART_IDS.length) {
+      throw new Error(`Manifest harus berisi ${PART_IDS.length} modul`);
+    }
+    const missing = PART_IDS.filter(id => !manifest.parts.some(part => part.id === id && Array.isArray(part.trim) && part.trim.length === 4));
+    if (missing.length) throw new Error(`Metadata modul tidak lengkap: ${missing.join(", ")}`);
+    moduleLayout = manifest.parts;
+  })
+  .catch(error => console.error("Manifest modul karakter gagal dimuat:", error));
 for (const k of ["sky", "mid", "bottom"]) { const im = new Image(); im.src = `./assets/bg/bg-${k}.svg`; bgs[k] = im; }
 
 const segRow = document.getElementById("seg-row"), scrubber = document.getElementById("scrubber");
@@ -52,7 +71,7 @@ function loop(now) {
     const drawLoopBg = (im, off) => { if (!im.complete) return; const x = -(off % STAGE_W); ctx.drawImage(im, x, 0, STAGE_W * 2, STAGE_H); ctx.drawImage(im, x + STAGE_W * 2, 0, STAGE_W * 2, STAGE_H); };
     drawLoopBg(bgs.mid, tl.scrollMid); drawLoopBg(bgs.bottom, tl.scrollBot);
   }
-  if (layerMode !== "bg") rig.draw(ctx, sprites, { showDebug: showDebug && !cleanRecording });
+  if (layerMode !== "bg") rig.draw(ctx, sprites, { showDebug: showDebug && !cleanRecording, moduleLayout });
   if (showSafe && !cleanRecording) {
     ctx.save(); ctx.strokeStyle = "rgba(56,189,248,.65)"; ctx.setLineDash([12, 8]); ctx.lineWidth = 3;
     ctx.strokeRect(SAFE_AREA.left, SAFE_AREA.top, SAFE_AREA.right - SAFE_AREA.left, SAFE_AREA.bottom - SAFE_AREA.top); ctx.restore();

@@ -73,40 +73,46 @@ export class TikTokCharacterRig {
   }
 
   draw(ctx, sprites, opts = {}) {
-    const w = this.solve(), s = this.scale, f = this.facing;
+    const w = this.solve(), s = this.scale, f = this.facing, layout = opts.moduleLayout;
+    if (!Array.isArray(layout)) return;
     ctx.imageSmoothingEnabled = false;
-    const drawFitted = (id, x, y, rot, targetH, ox = 0.5, oy = 0.14) => {
-      const im = sprites[id]; if (!im || !im.height) return;
-      const k = (targetH * s) / im.height, dw = im.width * k, dh = targetH * s;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(rot * f); ctx.scale(f, 1);
-      ctx.drawImage(im, -dw * ox, -dh * oy, dw, dh);
+    const sourceScale = 0.38 * s;
+    const sourceBaseY = GROUND_Y + (this.pose.pelvisY + 205);
+    const rotations = new Map([
+      ["H01", { pivot: [1020, 790], angle: this.pose.headRot + this.pose.peciRot }],
+      ["H02", { pivot: [1020, 790], angle: this.pose.headRot }],
+      ["N01", { pivot: [1020, 790], angle: this.pose.headRot }],
+      ["H04", { pivot: [1020, 1400], angle: this.pose.torsoRot }],
+      ["B01", { pivot: [1020, 1400], angle: this.pose.torsoRot }],
+      ["C01", { pivot: [1020, 1400], angle: this.pose.torsoRot }],
+      ["A01", { pivot: [920, 1130], angle: this.pose.armLRot }],
+      ["A02", { pivot: [920, 1300], angle: this.pose.armLRot + this.pose.elbowLRot }],
+      ["A03", { pivot: [960, 1410], angle: this.pose.armLRot + this.pose.elbowLRot }],
+      ["A04", { pivot: [1128, 1130], angle: -this.pose.armRRot }],
+      ["A05", { pivot: [1128, 1300], angle: -(this.pose.armRRot + this.pose.elbowRRot) }],
+      ["A06", { pivot: [1088, 1410], angle: -(this.pose.armRRot + this.pose.elbowRRot) }]
+    ]);
+
+    ctx.save();
+    ctx.translate(this.x, 0);
+    ctx.scale(f, 1);
+    ctx.translate(-this.x, 0);
+    for (const part of [...layout].sort((a, b) => a.z - b.z)) {
+      const im = sprites[part.id];
+      if (!im?.complete || !im.naturalWidth || !Array.isArray(part.trim)) continue;
+      const [left, top, right, bottom] = part.trim;
+      const mirroredLeft = part.mirror ? 2048 - right : left;
+      const mirroredRight = part.mirror ? 2048 - left : right;
+      const position = rotations.get(part.id) || { pivot: [1024, 1984], angle: 0 };
+      const [pivotX, pivotY] = position.pivot;
+      ctx.save();
+      ctx.translate(this.x + (pivotX - 1024) * sourceScale, sourceBaseY + (pivotY - 1984) * sourceScale);
+      ctx.rotate(position.angle * f);
+      ctx.drawImage(im, (mirroredLeft - pivotX) * sourceScale, (top - pivotY) * sourceScale,
+        (mirroredRight - mirroredLeft) * sourceScale, (bottom - top) * sourceScale);
       ctx.restore();
-    };
-    drawFitted("A03", w.shX - 6 * f, w.shY, w.armL.a1, 74, 0.5, 0.14);
-    drawFitted("A04", w.armL.ex - 6 * f, w.armL.ey, w.armL.a2, 74, 0.5, 0.14);
-    drawFitted("L03", w.pelvis.x - 5 * f, w.pelvis.y + 6 * s, w.ikL.a1 - Math.PI / 2, 108, 0.5, 0.12);
-    drawFitted("L04", w.ikL.bx, w.ikL.by, w.ikL.a2 - Math.PI / 2, 104, 0.5, 0.12);
-    drawFitted("F02", w.ikL.tx, w.ikL.ty + w.footH * 0.45, 0, 30, 0.36, 0.5);
-    drawFitted("L01", w.pelvis.x + 5 * f, w.pelvis.y + 6 * s, w.ikR.a1 - Math.PI / 2, 108, 0.5, 0.12);
-    drawFitted("L02", w.ikR.bx, w.ikR.by, w.ikR.a2 - Math.PI / 2, 104, 0.5, 0.12);
-    drawFitted("F01", w.ikR.tx, w.ikR.ty + w.footH * 0.45, 0, 30, 0.36, 0.5);
-    const sarung = sprites["C01"];
-    if (sarung && sarung.height) {
-      const baseH = 98 * s, baseW = sarung.width * (baseH / sarung.height);
-      const spread = Math.abs(w.ikL.tx - w.ikR.tx) * 0.38;
-      const strips = 6, sw = baseW + spread, sh = baseH / strips;
-      for (let i = 0; i < strips; i++) {
-        const t = i / strips, curW = baseW * (1 - t) + sw * t;
-        ctx.drawImage(sarung, 0, (sarung.height / strips) * i, sarung.width, sarung.height / strips,
-          w.pelvis.x - curW * 0.5, w.pelvis.y - 6 * s + i * sh, curW, sh + 1);
-      }
     }
-    drawFitted("B01", w.torso.x, w.torso.y - 4 * s, w.torso.rot, 146, 0.5, 0.04);
-    drawFitted("H02", w.head.x, w.head.y + 6 * s, w.head.rot, 114, 0.43, 0.88);
-    drawFitted(this.blink ? "H04" : "H03", w.head.x + 18 * s * f, w.head.y - 46 * s, w.head.rot, 12, 0.5, 0.5);
-    drawFitted("H01", w.peci.x, w.peci.y, w.peci.rot, 54, 0.46, 0.68);
-    drawFitted("A01", w.shX + 4 * f, w.shY, w.armR.a1, 74, 0.5, 0.14);
-    drawFitted("A02", w.armR.ex + 4 * f, w.armR.ey, w.armR.a2, 74, 0.5, 0.14);
+    ctx.restore();
     if (opts.showDebug) this.drawDebug(ctx, w);
   }
 

@@ -28,8 +28,7 @@ const GROUPS = [
   { id: "head", label: "Kepala", parts: ["head", "peci"] },
   { id: "body", label: "Badan", parts: ["body", "baju_hem"] },
   { id: "arm_r", label: "Lengan", parts: ["arm_r", "forearm_r", "arm_l", "forearm_l"] },
-  { id: "leg_r", label: "Kaki", parts: ["leg_r", "foot_r", "leg_l", "foot_l"] },
-  { id: "umbrella", label: "Payung", parts: ["umbrella"] }
+  { id: "leg_r", label: "Kaki", parts: ["leg_r", "foot_r", "leg_l", "foot_l"] }
 ];
 
 const partChips = document.getElementById("part-chips");
@@ -118,15 +117,6 @@ document.getElementById("btn-load-sample").onclick = () => { dst = createSampleD
 document.getElementById("btn-open-export").onclick = () => { renderExportPreview(); dlgExp.showModal(); };
 document.getElementById("close-export").onclick = () => dlgExp.close();
 
-function drawPartShape(c, id, w, h) {
-  c.lineWidth = 2; c.strokeStyle = "#0f172a";
-  if (id === "head") { c.fillStyle = "#fed7aa"; c.beginPath(); c.arc(0, 0, w * 0.42, 0, Math.PI * 2); c.fill(); c.stroke(); }
-  else if (id === "peci") { c.fillStyle = "#1e293b"; c.fillRect(-w * 0.45, -h * 0.4, w * 0.9, h * 0.8); c.strokeStyle = "#facc15"; c.strokeRect(-w * 0.45, h * 0.2, w * 0.9, 3); }
-  else if (id === "body" || id === "baju_hem") { c.fillStyle = "#f8fafc"; c.beginPath(); c.roundRect(-w * 0.42, -h * 0.45, w * 0.84, h * 0.9, 8); c.fill(); c.stroke(); }
-  else if (id === "umbrella") { c.fillStyle = "#facc15"; c.beginPath(); c.arc(0, -h * 0.2, w * 0.45, Math.PI, 0); c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, -h * 0.2); c.lineTo(0, h * 0.45); c.stroke(); }
-  else { c.fillStyle = id.includes("foot") ? "#78350f" : id.includes("leg") ? "#334155" : "#fed7aa"; c.beginPath(); c.roundRect(-w * 0.35, -h * 0.45, w * 0.7, h * 0.9, 8); c.fill(); c.stroke(); }
-}
-
 function drawCharacter(c, cx, baseY, sc) {
   c.save(); c.translate(cx, baseY); c.scale(sc * skeleton.scaleX, -sc);
   const parts = Object.values(dst.parts).sort((a, b) => (a.z || 0) - (b.z || 0));
@@ -139,8 +129,7 @@ function drawCharacter(c, cx, baseY, sc) {
       let im = imgCache.get(p.asset);
       if (!im) { im = new Image(); im.src = p.asset; imgCache.set(p.asset, im); }
       if (im.complete && im.naturalWidth > 0) c.drawImage(im, -p.w / 2, -p.h / 2, p.w, p.h);
-      else drawPartShape(c, p.id, p.w, p.h);
-    } else drawPartShape(c, p.id, p.w, p.h);
+    }
     c.restore();
   }
   if (showBones) {

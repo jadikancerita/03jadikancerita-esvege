@@ -10,7 +10,10 @@ export function detectInputType(files) {
 export function createSampleDST(name = "karakter_peci_01") {
   const parts = {};
   for (const s of PART_SPECS) {
-    parts[s.id] = { id: s.id, label: s.label, bone: s.bone, w: s.w, h: s.h, pivot: [...s.pivot], z: s.z, asset: null, synthetic: true };
+    parts[s.id] = {
+      id: s.id, label: s.label, bone: s.bone, w: s.w, h: s.h, pivot: [...s.pivot], z: s.z,
+      asset: s.assetId ? `./assets/parts/asli/${s.assetId}.svg` : null, synthetic: !s.assetId
+    };
   }
   const dst = {
     schema: "dst-v1",

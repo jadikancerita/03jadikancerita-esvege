@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18 Modul Rig dari asli.jpg</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #111827; color: #e5e7eb; }
+    body { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.25rem); }
+    a { color: #93c5fd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    figure { margin: 0; padding: 12px; border: 1px solid #374151; border-radius: 10px; background: #1f2937; }
+    .reference { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .reference img { width: min(220px, 35vw); max-height: 220px; object-fit: contain; }
+    .preview { display: grid; place-items: center; height: 190px; overflow: hidden; border-radius: 6px; background-color: #111827; background-image: linear-gradient(45deg,#263244 25%,transparent 25%),linear-gradient(-45deg,#263244 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#263244 75%),linear-gradient(-45deg,transparent 75%,#263244 75%); background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0; }
+    img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+    figcaption { margin-top: 10px; }
+    figcaption strong, figcaption span { display: block; }
+    figcaption span { color: #9ca3af; font-size: .85rem; }
+    #status { color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>18 Modul Rig</h1><p>Dibuat dari <code>asli.jpg</code> dengan alpha transparan, pivot, dan pemetaan tulang.</p></div>
+    <a href="./index.html">Kembali ke TikTok Rig Studio</a>
+  </header>
+  <figure class="reference">
+    <img src="./assets/reference/asli.jpg" alt="Gambar referensi asli.jpg">
+    <figcaption><strong>Gambar referensi</strong><span>asli.jpg menjadi sumber potongan untuk seluruh aset modular.</span></figcaption>
+  </figure>
+  <p id="status" role="status">Memuat manifest modul…</p>
+  <main id="modules" class="grid" aria-label="Daftar 18 modul karakter"></main>
+  <script type="module">
+    const status = document.querySelector("#status");
+    const grid = document.querySelector("#modules");
+    try {
+      const response = await fetch("./assets/rig/asli-modules.json");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const manifest = await response.json();
+      for (const part of manifest.parts) {
+        const figure = document.createElement("figure");
+        const preview = document.createElement("div");
+        preview.className = "preview";
+        const image = document.createElement("img");
+        image.src = `./${part.src}`;
+        image.alt = `${part.name} (${part.id})`;
+        preview.append(image);
+        const caption = document.createElement("figcaption");
+        const name = document.createElement("strong");
+        name.textContent = `${part.id} · ${part.name}`;
+        const details = document.createElement("span");
+        details.textContent = `Bone: ${part.bone} · Pivot: ${part.pivot.join(", ")}`;
+        caption.append(name, details);
+        figure.append(preview, caption);
+        grid.append(figure);
+      }
+      status.textContent = `${manifest.parts.length} modul dari ${manifest.source}`;
+    } catch (error) {
+      status.textContent = `Manifest modul gagal dimuat: ${error.message}`;
+      status.setAttribute("role", "alert");
+    }
+  </script>
+</body>
+</html>

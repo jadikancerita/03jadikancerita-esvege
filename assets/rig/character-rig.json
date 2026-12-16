@@ -13,11 +13,11 @@
     "bottom": 1500
   },
   "groundY": 1520,
-  "sliceMode": "sliced_from_ref.png_boxes_7",
+  "sliceMode": "18_svg_modules_from_asli.jpg",
   "parts": [
     "H01",
     "H02",
-    "H03",
+    "N01",
     "H04",
     "B01",
     "C01",
@@ -25,11 +25,13 @@
     "A02",
     "A03",
     "A04",
+    "A05",
+    "A06",
     "L01",
     "L02",
+    "F01",
     "L03",
     "L04",
-    "F01",
     "F02"
   ]
 }
